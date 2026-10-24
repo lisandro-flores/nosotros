@@ -1,12 +1,13 @@
 # nosotros 💌
 
-SPA mobile-first (React + TypeScript + Tailwind v4). **Toda la versión actual vive en `src/App.tsx`.**
+SPA mobile-first (React + TypeScript + Tailwind v4). La experiencia está organizada por componentes y archivos de contenido.
 
-## Personalizar (todo en `src/App.tsx`, constantes al inicio)
-- `MODO_CANCION`: `'CHIPINQUE'` (*Cerraron Chipinque - José Madero*) o `'AFLICCION'` (*Nuestra Aflicción - PXNDX*).
+## Personalizar
+- Textos de la carta, pregunta y reconciliación: `src/data/carta.ts`.
+- Canciones, citas y playlist: `src/data/musica.ts`.
+- Fotos destacadas y capítulos del álbum: `src/data/album.ts`.
+- Mensajes del gatito: `src/components/MascotaChibi.tsx`.
 - `MODO_AUTOMATICO_INICIAL`: `true` (Modo Cine automático con soporte de scroll manual libre).
-- `// MI CARTA AQUÍ`: saludo, párrafos y firma.
-- `// CAMBIAR FOTO AQUÍ` / `// ESCRIBIR PIE DE FOTO AQUÍ`: galería de recuerdos.
 - Audio y transición: `DURACION_FADE_MS`, `VOLUMEN_FINAL`, `DURACION_TRANSICION_MS`.
 
 ## Archivos en `public/`

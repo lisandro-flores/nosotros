@@ -1,36 +1,15 @@
 @import "tailwindcss";
+@import "./styles/animations.css";
 
 /* Tipografías: Playfair (títulos), Dancing Script (manuscrita), Inter (texto) */
 @theme {
   --font-serif: "Playfair Display", Georgia, serif;
   --font-script: "Dancing Script", cursive;
   --font-sans: "Inter", system-ui, sans-serif;
-
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-pulse-glow: pulse-glow 2.4s ease-in-out infinite;
-
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0) rotate(0deg);
-    }
-    50% {
-      transform: translateY(-18px) rotate(6deg);
-    }
-  }
-  @keyframes pulse-glow {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 rgb(244 63 94 / 0.55);
-    }
-    50% {
-      box-shadow: 0 0 0 14px rgb(244 63 94 / 0);
-    }
-  }
 }
 
 html {
-  background: #0f172a; /* slate-900 */
+  background: #0d0609; /* Terciopelo Burdeos Nocturno */
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
