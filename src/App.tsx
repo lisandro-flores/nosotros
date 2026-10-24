@@ -4,7 +4,6 @@ import { Camera, Heart, Quote } from "lucide-react";
 
 import type { CapituloHistoria, Fase, Vista } from "./types";
 import {
-  CARTA_ESCRITA_A_MANO,
   DURACION_FADE_OVERLAY_MS,
   DURACION_TRANSICION_MS,
   FRASES_PENSAR,
@@ -51,12 +50,10 @@ export default function App() {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [visor, setVisor] = useState<number | null>(null); // índice de la foto abierta en el visor
   const [vista, setVista] = useState<Vista>("historia"); // sección activa: historia principal o álbum separado
-  const [capituloActivo, setCapituloActivo] = useState<CapituloHistoria>(
-    CARTA_ESCRITA_A_MANO ? "recuerdos" : "carta",
-  );
+  const [capituloActivo, setCapituloActivo] = useState<CapituloHistoria>("carta");
   const [pistaTerminada, setPistaTerminada] = useState(false);
   const [modoAuto, setModoAuto] = useState(MODO_AUTOMATICO_INICIAL);
-  const [cartaCompleta, setCartaCompleta] = useState(CARTA_ESCRITA_A_MANO);
+  const [cartaCompleta, setCartaCompleta] = useState(false);
   const [forzarCartaCompleta, setForzarCartaCompleta] = useState(false);
   const [recorridoTerminado, setRecorridoTerminado] = useState(false);
   const [claveCarta, setClaveCarta] = useState(0);
@@ -177,7 +174,7 @@ export default function App() {
 
       if (elPregunta && elPregunta.getBoundingClientRect().top <= umbral) {
         setCapituloActivo("pregunta");
-      } else if (CARTA_ESCRITA_A_MANO || (elRecuerdos && elRecuerdos.getBoundingClientRect().top <= umbral)) {
+      } else if (elRecuerdos && elRecuerdos.getBoundingClientRect().top <= umbral) {
         setCapituloActivo("recuerdos");
       } else {
         setCapituloActivo("carta");
@@ -334,7 +331,7 @@ export default function App() {
     setPistaTerminada(false);
     paradasFotosRef.current.clear();
     setRecorridoTerminado(false);
-    setCartaCompleta(CARTA_ESCRITA_A_MANO);
+    setCartaCompleta(false);
     setForzarCartaCompleta(false);
     setModoAuto(true);
     setIndicePensar(-1);
@@ -430,23 +427,21 @@ export default function App() {
       >
         {vista === "historia" ? (
           <>
-            {/* SECCIÓN A: LA CARTA DE SINCERIDAD (oculta cuando se entrega escrita a mano) */}
-            {!CARTA_ESCRITA_A_MANO && (
-              <section id="capitulo-carta" className="flex min-h-[78dvh] flex-col justify-center py-8 sm:min-h-[85dvh] sm:py-10">
-                <Aparecer>
-                  <CartaInteractiva
-                    key={claveCarta}
-                    abierto={abierto}
-                    modoAuto={modoAuto}
-                    forzarCompleta={forzarCartaCompleta}
-                    onCartaCompleta={() => setCartaCompleta(true)}
-                  />
-                </Aparecer>
-              </section>
-            )}
+            {/* SECCIÓN A: LA CARTA DE SINCERIDAD */}
+            <section id="capitulo-carta" className="flex min-h-[78dvh] flex-col justify-center py-8 sm:min-h-[85dvh] sm:py-10">
+              <Aparecer>
+                <CartaInteractiva
+                  key={claveCarta}
+                  abierto={abierto}
+                  modoAuto={modoAuto}
+                  forzarCompleta={forzarCartaCompleta}
+                  onCartaCompleta={() => setCartaCompleta(true)}
+                />
+              </Aparecer>
+            </section>
 
             {/* SECCIÓN B: LÍNEA DE TIEMPO DE NUESTROS RECUERDOS */}
-            <section id="capitulo-recuerdos" className="py-10 sm:py-16">
+            <section id="capitulo-recuerdos" className="py-14 sm:py-20">
               <Aparecer className="mb-12 text-center">
                 <Camera className="mx-auto mb-3 h-5 w-5 sm:h-6 sm:w-6 text-amber-400" aria-hidden />
                 <h2 className="fuente-serif text-3xl sm:text-4xl text-stone-100">{TEXTO_RECUERDOS_TITULO}</h2>

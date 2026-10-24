@@ -2,10 +2,6 @@
  * ✉️ TEXTOS PERSONALES Y TIEMPOS DE LA EXPERIENCIA NARRATIVA
  */
 
-// Modo carta física + QR:
-// En false, la carta aparece en la web (directa, ya sin el sello de cera) antes de la línea de tiempo.
-export const CARTA_ESCRITA_A_MANO = false;
-
 // Pantalla de bienvenida inicial
 export const TEXTO_BIENVENIDA =
   "No encontré una forma suficiente de decirte todo esto, así que hice un lugar para nosotros.";

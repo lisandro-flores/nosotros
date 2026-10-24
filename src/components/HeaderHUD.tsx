@@ -9,7 +9,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import type { CancionAmbiental, CapituloHistoria, Vista } from "../types";
-import { CARTA_ESCRITA_A_MANO } from "../data/carta";
 
 /**
  * 🎛️ CABECERA FLOTANTE MINIMALISTA (HUD CINEMATOGRÁFICO)
@@ -85,18 +84,11 @@ export function HeaderHUD({
               aria-label="Capítulos de nuestra historia"
               className="pointer-events-auto flex items-center gap-1 rounded-full border border-amber-200/15 bg-black/45 p-1 shadow-lg shadow-black/40 backdrop-blur-md"
             >
-              {(
-                CARTA_ESCRITA_A_MANO
-                  ? [
-                      { id: "recuerdos" as const, label: "Recuerdos" },
-                      { id: "pregunta" as const, label: "Pregunta" },
-                    ]
-                  : [
-                      { id: "carta" as const, label: "Carta" },
-                      { id: "recuerdos" as const, label: "Recuerdos" },
-                      { id: "pregunta" as const, label: "Pregunta" },
-                    ]
-              ).map((cap) => {
+              {[
+                { id: "carta" as const, label: "Carta" },
+                { id: "recuerdos" as const, label: "Recuerdos" },
+                { id: "pregunta" as const, label: "Pregunta" },
+              ].map((cap) => {
                 const activo = capituloActivo === cap.id;
                 return (
                   <button
@@ -171,9 +163,7 @@ export function HeaderHUD({
               ) : (
                 <>
                   <ArrowLeft className="h-3.5 w-3.5 text-amber-300" aria-hidden />
-                  <span className="text-[0.72rem] tracking-tight">
-                    {CARTA_ESCRITA_A_MANO ? "Historia" : "Carta"}
-                  </span>
+                  <span className="text-[0.72rem] tracking-tight">Carta</span>
                 </>
               )}
             </button>

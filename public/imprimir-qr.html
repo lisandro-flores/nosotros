@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kit de Impresión · Carta a Mano y Tarjeta QR</title>
+  <title>Frases Breves a Mano + QR Recortable para Pegar</title>
   <style>
     :root {
       --ink: #1c1917;
@@ -20,10 +20,10 @@
       font-family: Georgia, 'Playfair Display', serif;
       background: #f5f2eb;
       color: var(--ink);
-      line-height: 1.65;
+      line-height: 1.6;
     }
     .container {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
     }
     .toolbar {
@@ -69,19 +69,14 @@
       background: var(--accent);
       color: #fff;
     }
-    .btn-secondary {
-      background: #f5f5f4;
-      color: var(--ink);
-      border: 1px solid #d6d3d1;
-    }
     .grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 2rem;
+      gap: 1.75rem;
     }
     @media (min-width: 760px) {
       .grid {
-        grid-template-columns: 1.25fr 0.95fr;
+        grid-template-columns: 1.15fr 1fr;
         align-items: start;
       }
     }
@@ -89,7 +84,7 @@
       background: var(--paper);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 2rem;
+      padding: 1.75rem;
       box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06);
     }
     .badge {
@@ -97,101 +92,109 @@
       font-family: system-ui, sans-serif;
       font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--accent);
       background: #ffe4e6;
       padding: 0.2rem 0.65rem;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.85rem;
       font-weight: 600;
     }
-    .saludo {
-      font-size: 1.5rem;
-      font-style: italic;
-      color: var(--accent);
-      margin: 0.5rem 0 1rem;
-    }
-    .parrafo {
-      margin: 0 0 1.15rem;
-      font-size: 1.02rem;
-      text-align: justify;
-    }
-    .subrayado {
-      text-decoration: underline;
-      text-decoration-color: #d97706;
-      text-underline-offset: 4px;
-      font-weight: 600;
-    }
-    .firma-bloque {
-      margin-top: 1.5rem;
-    }
-    .posdata {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px dashed var(--border);
-      font-size: 0.92rem;
-      font-style: italic;
-      color: var(--muted);
-    }
-    /* Tarjeta QR recortable */
-    .qr-card-cut {
-      background: var(--paper);
-      border: 1.5px dashed #a8a29e;
-      border-radius: 18px;
-      padding: 1.5rem;
-      text-align: center;
-    }
-    .qr-card-inner {
-      border: 1px solid #e7e0d6;
-      border-radius: 14px;
-      padding: 1.75rem 1.25rem;
+    .option-card {
       background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
     }
-    .qr-kicker {
+    .option-label {
       font-family: system-ui, sans-serif;
-      font-size: 0.68rem;
-      letter-spacing: 0.22em;
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
+      letter-spacing: 0.1em;
       color: var(--gold);
-      margin: 0 0 0.35rem;
+      margin-bottom: 0.35rem;
     }
-    .qr-title {
-      font-size: 1.35rem;
-      margin: 0 0 0.35rem;
+    .option-text {
+      margin: 0;
+      font-size: 0.98rem;
+      font-style: italic;
       color: var(--ink);
     }
-    .qr-subtitle {
-      font-size: 0.86rem;
+    /* Plantilla de recortes QR para pegar en el papel */
+    .cutouts-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+    }
+    .cutouts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      justify-content: center;
+      align-items: center;
+    }
+    /* Sticker compacto (3.6cm x 4.2cm) ideal para pegar al pie de la nota */
+    .qr-sticker-small {
+      width: 3.8cm;
+      padding: 0.28cm;
+      border: 1.5px dashed #a8a29e;
+      border-radius: 10px;
+      background: #ffffff;
+      text-align: center;
+    }
+    .qr-sticker-small .qr-svg-wrap {
+      width: 2.9cm;
+      height: 2.9cm;
+      margin: 0 auto 0.12cm;
+    }
+    .qr-sticker-small .caption {
+      font-family: Georgia, serif;
+      font-size: 7.5pt;
+      font-style: italic;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.2;
+    }
+    /* Sticker mediano con encabezado (5cm x 6.2cm) */
+    .qr-sticker-medium {
+      width: 5.2cm;
+      padding: 0.4cm;
+      border: 1.5px dashed #a8a29e;
+      border-radius: 12px;
+      background: #fffdf9;
+      text-align: center;
+    }
+    .qr-sticker-medium .kicker {
+      font-family: system-ui, sans-serif;
+      font-size: 6.5pt;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 0.1cm;
+    }
+    .qr-sticker-medium .title {
+      font-size: 11pt;
+      font-weight: bold;
+      margin: 0 0 0.2cm;
+      color: var(--ink);
+    }
+    .qr-sticker-medium .qr-svg-wrap {
+      width: 3.5cm;
+      height: 3.5cm;
+      margin: 0 auto 0.2cm;
+      padding: 0.15cm;
+      background: #ffffff;
+      border: 1px solid #e7e0d6;
+      border-radius: 8px;
+    }
+    .qr-sticker-medium .caption {
+      font-size: 8pt;
       font-style: italic;
       color: var(--muted);
-      margin: 0 auto 1.1rem;
-      max-width: 240px;
-    }
-    .qr-box {
-      width: 190px;
-      height: 190px;
-      margin: 0 auto 1rem;
-      padding: 10px;
-      background: #ffffff;
-      border: 1px solid #e7e5e4;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .qr-footer {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      margin: 0.5rem 0 0;
-    }
-    .qr-url-preview {
-      font-family: monospace;
-      font-size: 0.68rem;
-      color: #78716c;
-      margin-top: 0.35rem;
-      word-break: break-all;
+      margin: 0;
     }
     @media print {
       body {
@@ -204,10 +207,9 @@
       .grid {
         display: block;
       }
-      .qr-card-cut {
-        max-width: 320px;
-        margin: 2cm auto;
-        page-break-inside: avoid;
+      .cutouts-sheet {
+        border: none;
+        padding: 1cm 0;
       }
     }
   </style>
@@ -215,57 +217,67 @@
 <body>
   <div class="container">
     <div class="toolbar no-print">
-      <h1>💌 Kit de Carta Escrita a Mano + Tarjeta QR Imprimible</h1>
-      <p>Escribe el enlace final donde estará publicada la página y pulsa <strong>Imprimir tarjeta QR</strong>. La guía de la izquierda tiene el texto corregido listo para transcribir a mano en papel.</p>
+      <h1>💌 Frases Breves para Escribir a Mano + QR Recortable para Pegar</h1>
+      <p>La carta completa ya está en la web. Aquí tienes <strong>3 opciones de notas breves</strong> para escribir de tu puño y letra en una tarjeta y <strong>2 tamaños de QR recortables</strong> listos para imprimir y pegar en el papel.</p>
       <div class="controls">
         <input id="url-input" type="url" value="https://lisandro-flores.github.io/nosotros/" placeholder="https://tu-dominio.com" />
-        <button class="btn" type="button" onclick="window.print()">🖨️ Imprimir tarjeta QR</button>
+        <button class="btn" type="button" onclick="window.print()">🖨️ Imprimir recortables QR</button>
       </div>
     </div>
 
     <div class="grid">
-      <!-- GUÍA PARA ESCRIBIR A MANO -->
+      <!-- OPCIONES DE FRASES BREVES PARA ESCRIBIR A MANO -->
       <div class="sheet no-print">
-        <span class="badge">Guía para transcribir a mano en papel</span>
-        <p class="saludo">Mi Mary,</p>
+        <span class="badge">Elige una frase breve para escribir a mano arriba del QR</span>
 
-        <p class="parrafo">
-          Hoy no te escribo por costumbre ni por compromiso: te escribo porque <span class="subrayado">hoy te elijo</span>. Hoy, mañana y en cada paso del camino.
-        </p>
-
-        <p class="parrafo">
-          No quiero borrar lo que hemos vivido ni hacer como si nada hubiera pasado. Quiero aprender de lo que fue, reconocer lo que pude hacer mejor y <span class="subrayado">construir contigo una etapa más bonita</span>, más consciente y más nuestra.
-        </p>
-
-        <p class="parrafo">
-          Esto nace 100% de mí. Quiero demostrarte con hechos que puedo estar presente, escucharte y darte el lugar que mereces. <span class="subrayado">Estás en mis planes</span>, Mary, y quiero que lo sepas de la forma más sincera.
-        </p>
-
-        <div class="firma-bloque">
-          <p style="margin:0; font-style:italic; color:var(--muted);">Con todo mi cariño,</p>
-          <p style="margin:0.25rem 0 0; font-size:1.35rem; font-weight:bold; color:var(--accent);">Lisandro</p>
+        <div class="option-card">
+          <div class="option-label">Opción 1 · Íntima y directa (Recomendada)</div>
+          <p class="option-text">
+            “Mi Mary,<br />
+            No encontré una forma suficiente de decirte todo esto en papel, así que hice un lugar solo para nosotros. Sube un poquito el volumen, escanea esto con calma y entra despacio ❤️<br />
+            — Lisandro”
+          </p>
         </div>
 
-        <div class="posdata">
-          <strong>Posdata sugerida al pie de la hoja:</strong><br />
-          “P.D. El papel no alcanzaba para guardar nuestros recuerdos, así que preparé algo más para ti. Escanea este código con calma ❤️”
+        <div class="option-card">
+          <div class="option-label">Opción 2 · Cortita (Ideal para tarjeta pequeña)</div>
+          <p class="option-text">
+            “Mi Mary,<br />
+            Guardé aquí adentro una carta y nuestros mejores recuerdos porque hoy te vuelvo a elegir. Escanea este código cuando estés tranquila ❤️<br />
+            — Lisandro”
+          </p>
+        </div>
+
+        <div class="option-card" style="margin-bottom:0;">
+          <div class="option-label">Opción 3 · Con intriga suave</div>
+          <p class="option-text">
+            “Mi Mary,<br />
+            Antes de hablar contigo con calma, quería que vieras y escucharas esto que preparé 100% para ti. Ponte tus audífonos y escanea aquí ❤️<br />
+            Con todo mi cariño, Lisandro”
+          </p>
         </div>
       </div>
 
-      <!-- TARJETA QR PARA RECORTAR E IMPRIMIR -->
-      <div class="qr-card-cut">
-        <div class="qr-card-inner">
-          <p class="qr-kicker">Después de leer mi carta</p>
-          <h2 class="qr-title">Para Mary ❤️</h2>
-          <p class="qr-subtitle">
-            “El papel se me quedó corto para todo lo que hemos vivido, así que hice este lugar para nosotros.”
-          </p>
-          <div class="qr-box" id="qr-container"></div>
-          <p style="margin:0; font-size:0.78rem; color:var(--muted); font-style:italic;">
-            Sube un poquito el volumen y escanea con tu cámara
-          </p>
-          <p class="qr-footer">L &amp; M</p>
-          <p class="qr-url-preview" id="url-caption"></p>
+      <!-- RECORTABLES QR EN 2 TAMAÑOS PARA PEGAR -->
+      <div class="cutouts-sheet">
+        <p class="no-print" style="margin:0 0 1rem; font-family:system-ui,sans-serif; font-size:0.8rem; color:var(--muted); text-align:center;">
+          Al imprimir saldrán ambos tamaños con línea punteada para que recortes y pegues el que mejor quede en tu hoja:
+        </p>
+
+        <div class="cutouts-row">
+          <!-- Tamaño 1: Sticker pequeño (3.8 cm) -->
+          <div class="qr-sticker-small">
+            <div class="qr-svg-wrap" id="qr-small"></div>
+            <p class="caption">Para Mary ❤️<br />Escanea con calma</p>
+          </div>
+
+          <!-- Tamaño 2: Recortable mediano (5.2 cm) -->
+          <div class="qr-sticker-medium">
+            <p class="kicker">Un lugar para nosotros</p>
+            <p class="title">Para Mary ❤️</p>
+            <div class="qr-svg-wrap" id="qr-medium"></div>
+            <p class="caption">Sube el volumen y escanea</p>
+          </div>
         </div>
       </div>
     </div>
@@ -434,7 +446,6 @@
 
     function renderQR() {
       const url = document.getElementById("url-input").value.trim() || "https://lisandro-flores.github.io/nosotros/";
-      document.getElementById("url-caption").textContent = url;
       const mat = encodeQR(url);
       const n = mat.length;
       const quiet = 2;
@@ -447,12 +458,14 @@
           }
         }
       }
-      document.getElementById("qr-container").innerHTML = `
+      const svgMarkup = `
         <svg viewBox="0 0 ${total} ${total}" width="100%" height="100%" shape-rendering="geometricPrecision">
           <rect width="${total}" height="${total}" fill="#ffffff"/>
           ${rects}
         </svg>
       `;
+      document.getElementById("qr-small").innerHTML = svgMarkup;
+      document.getElementById("qr-medium").innerHTML = svgMarkup;
     }
 
     document.getElementById("url-input").addEventListener("input", renderQR);
@@ -460,4 +473,3 @@
   </script>
 </body>
 </html>
-
