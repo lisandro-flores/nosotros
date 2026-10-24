@@ -220,7 +220,7 @@
       <h1>💌 Frases Breves para Escribir a Mano + QR Recortable para Pegar</h1>
       <p>La carta completa ya está en la web. Aquí tienes <strong>3 opciones de notas breves</strong> para escribir de tu puño y letra en una tarjeta y <strong>2 tamaños de QR recortables</strong> listos para imprimir y pegar en el papel.</p>
       <div class="controls">
-        <input id="url-input" type="url" value="https://lisandro-flores.github.io/nosotros/" placeholder="https://tu-dominio.com" />
+        <input id="url-input" type="url" value="https://nosotros-bay.vercel.app/" placeholder="https://nosotros-bay.vercel.app/" />
         <button class="btn" type="button" onclick="window.print()">🖨️ Imprimir recortables QR</button>
       </div>
     </div>
@@ -445,7 +445,7 @@
     }
 
     function renderQR() {
-      const url = document.getElementById("url-input").value.trim() || "https://lisandro-flores.github.io/nosotros/";
+      const url = document.getElementById("url-input").value.trim() || "https://nosotros-bay.vercel.app/";
       const mat = encodeQR(url);
       const n = mat.length;
       const quiet = 2;
