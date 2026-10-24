@@ -6,7 +6,7 @@
 
 // Mensajes del gatito según el momento del recorrido
 export const MENSAJES_MASCOTA = {
-  saludo: "¡Psst! Después de leer su carta, sube el volumen y entra a ver lo que guardó para ti 🐾",
+  saludo: "¡Psst! Él preparó todo esto para hablarte de ustedes con mucho amor. Sube el volumen y entra 🐾",
   feliz: "Escucha la canción y ve bajando despacito... mira qué bonitos recuerdos ✨",
   triste: "Tómate tu tiempo; lo importante es que lo sientas de verdad 🥺",
   fiesta: "¡Gracias por volver a elegirlo! Celebren este nuevo comienzo 🎉❤️",
@@ -24,7 +24,7 @@ export const COMENTARIOS_RECUERDOS: string[] = [
 export const COMENTARIO_RECUERDO_POR_DEFECTO = "¡Qué bonito momento! 🐾";
 
 // Rótulos fijos de la interfaz
-export const TEXTO_KICKER_BIENVENIDA = "Después de leer mi carta";
+export const TEXTO_KICKER_BIENVENIDA = "Una carta para nuestra nueva etapa";
 export const TEXTO_KICKER_CARTA = "Una carta, sin prisa";
 export const TEXTO_INTRO_CARTA = "Antes de ver nuestros recuerdos, quiero decirte algo desde el corazón.";
 export const TEXTO_RECUERDOS_TITULO = "Nuestros recuerdos";

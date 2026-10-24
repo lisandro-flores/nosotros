@@ -3,13 +3,12 @@
  */
 
 // Modo carta física + QR:
-// Si es true, la web asume que ella ya leyó la carta escrita a mano y escaneó el QR,
-// pasando directo de la bienvenida musical a los recuerdos (sin sobre/sello digital intermedio).
-export const CARTA_ESCRITA_A_MANO = true;
+// En false, la carta aparece en la web (directa, ya sin el sello de cera) antes de la línea de tiempo.
+export const CARTA_ESCRITA_A_MANO = false;
 
-// Pantalla de bienvenida inicial (conecta con la carta escrita a mano)
+// Pantalla de bienvenida inicial
 export const TEXTO_BIENVENIDA =
-  "El papel se me quedó corto para todo lo que hemos vivido, así que hice este lugar para nosotros.";
+  "No encontré una forma suficiente de decirte todo esto, así que hice un lugar para nosotros.";
 export const TEXTO_BOTON_BIENVENIDA = "Abrir nuestra historia";
 
 // Susurro en penumbra durante la transición de apertura (Fase 2)
