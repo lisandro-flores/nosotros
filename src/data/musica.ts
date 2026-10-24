@@ -10,14 +10,14 @@ export const CANCIONES: Record<ModoCancion, CancionAmbiental> = {
   CHIPINQUE: {
     src: recurso("chipinque.mp3"),
     titulo: "Cerraron Chipinque - José Madero",
-    cita: "Y si se acaba el mundo hoy, qué bueno que contigo estoy.",
+    cita: "Regresa a casa, por favor... que el sol se lleve la sombra.",
     autor: "José Madero",
     segundoInicio: 0,
   },
   AFLICCION: {
     src: recurso("afliccion.mp3"),
     titulo: "Nuestra Aflicción - PXNDX",
-    cita: "Mírame a los ojos, no, no hay que llorar... ahora todo estará bien, por siempre estaré junto a ti.",
+    cita: "Me haría feliz que mi cantar te haga sentir muy especial... y así juntos envejecer.",
     autor: "PXNDX",
     segundoInicio: 0,
   },
