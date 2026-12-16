@@ -13,11 +13,11 @@ export interface ShimmerButtonProps extends ComponentPropsWithoutRef<"button"> {
 export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
   (
     {
-      shimmerColor = "#FDE68A",
+      shimmerColor = "#DDD6FE",
       shimmerSize = "0.08em",
       shimmerDuration = "3.2s",
       borderRadius = "9999px",
-      background = "linear-gradient(135deg, #1A1F2E 0%, #11141D 100%)",
+      background = "linear-gradient(135deg, #271745 0%, #150E22 100%)",
       className,
       children,
       type = "button",
@@ -40,9 +40,9 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
           } as CSSProperties
         }
         className={[
-          "group relative z-0 inline-flex min-h-13 cursor-pointer items-center justify-center overflow-hidden [border-radius:var(--radius)] border border-amber-200/25 px-7 py-3.5 text-sm sm:text-base font-semibold whitespace-nowrap text-[#F6F2EA] [background:var(--bg)] shadow-lg shadow-black/40",
-          "transform-gpu transition-all duration-300 ease-in-out hover:border-amber-300/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation",
-          "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#F5C451]",
+          "group relative z-0 inline-flex min-h-13 cursor-pointer items-center justify-center overflow-hidden [border-radius:var(--radius)] border border-violet-300/30 px-7 py-3.5 text-sm sm:text-base font-semibold whitespace-nowrap text-[#F5F2FF] [background:var(--bg)] shadow-lg shadow-black/50",
+          "transform-gpu transition-all duration-300 ease-in-out hover:border-violet-200/55 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 touch-manipulation",
+          "focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A78BFA]",
           className,
         ]
           .filter(Boolean)
@@ -64,7 +64,7 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
 
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 size-full rounded-[inherit] shadow-[inset_0_-8px_12px_rgba(245,196,81,0.12)] transition-all duration-300 ease-in-out group-hover:shadow-[inset_0_-6px_14px_rgba(245,196,81,0.22)] group-active:shadow-[inset_0_-10px_14px_rgba(245,196,81,0.26)]"
+          className="pointer-events-none absolute inset-0 size-full rounded-[inherit] shadow-[inset_0_-8px_14px_rgba(167,139,250,0.18)] transition-all duration-300 ease-in-out group-hover:shadow-[inset_0_-6px_16px_rgba(167,139,250,0.28)] group-active:shadow-[inset_0_-10px_16px_rgba(167,139,250,0.32)]"
         />
 
         <div

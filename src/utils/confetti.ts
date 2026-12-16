@@ -1,12 +1,13 @@
 import confetti from "canvas-confetti";
 
-const PALETA_NOCTURNA = [
+const PALETA_AMATISTA = [
+  "#8B5CF6", // violeta real
+  "#A78BFA", // amatista luminoso
+  "#C4B5FD", // lavanda suave
+  "#A855F7", // púrpura brillante
   "#F5C451", // oro champán
-  "#FDE68A", // oro luminoso
-  "#D97706", // ámbar profundo
-  "#F6F2EA", // marfil cálido
-  "#94A3B8", // plata estelar
-  "#34D399", // salvia luminosa
+  "#FDE68A", // destello champán
+  "#F5F2FF", // perla lavanda
 ];
 
 function obtenerFormaEstrella(): confetti.Shape {
@@ -28,7 +29,7 @@ function obtenerFormaEstrella(): confetti.Shape {
 
 /**
  * 🎊 EXPLOSIÓN FESTIVA DE CUMPLEAÑOS
- * Estrellas, círculos y cuadrados en paleta nocturna oro champán, marfil y salvia (cero corazones).
+ * Estrellas, círculos y cuadrados en paleta amatista y oro champán (cero corazones).
  */
 export function dispararConfetiCumpleanos(): void {
   if (typeof window === "undefined") return;
@@ -36,7 +37,7 @@ export function dispararConfetiCumpleanos(): void {
 
   const base = {
     zIndex: 200,
-    colors: PALETA_NOCTURNA,
+    colors: PALETA_AMATISTA,
     disableForReducedMotion: true,
     shapes: [formaEstrella, "circle", "square"] as confetti.Shape[],
   };
@@ -70,7 +71,7 @@ export function dispararConfetiCumpleanos(): void {
 }
 
 /**
- * ✨ CHISPA LIGERA PARA INTERACCIONES (DESEOS / VELAS)
+ * ✨ CHISPA LIGERA PARA INTERACCIONES (DESEOS / VELAS / INICIO)
  */
 export function dispararChispaSuave(): void {
   if (typeof window === "undefined") return;
@@ -82,7 +83,7 @@ export function dispararChispaSuave(): void {
     startVelocity: 26,
     scalar: 0.9,
     origin: { y: 0.68 },
-    colors: PALETA_NOCTURNA,
+    colors: PALETA_AMATISTA,
     shapes: [formaEstrella, "circle"],
     disableForReducedMotion: true,
   });

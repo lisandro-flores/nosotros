@@ -24,9 +24,9 @@ export function MagicCard({
   children,
   className = "",
   gradientSize = 240,
-  gradientColor = "rgba(245, 196, 81, 0.16)",
-  gradientFrom = "#F5C451",
-  gradientTo = "#FDE68A",
+  gradientColor = "rgba(167, 139, 250, 0.18)",
+  gradientFrom = "#A78BFA",
+  gradientTo = "#F5C451",
 }: MagicCardProps) {
   const reduceMotion = useReducedMotion();
   const mouseX = useMotionValue(-gradientSize);
@@ -87,7 +87,7 @@ export function MagicCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={reset}
       className={[
-        "group relative isolate overflow-hidden rounded-2xl border border-amber-200/15 transition-colors duration-300 hover:border-amber-300/35",
+        "group relative isolate overflow-hidden rounded-2xl border border-violet-300/18 transition-colors duration-300 hover:border-violet-300/40",
         className,
       ]
         .filter(Boolean)

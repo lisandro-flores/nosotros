@@ -2,7 +2,8 @@
  * 📦 TIPOS E INTERFACES DE LA PROPUESTA DE CUMPLEAÑOS
  */
 
-export type SeccionCumpleanos = "portada" | "mensaje" | "especial" | "recuerdos" | "deseo";
+export type Fase = "bloqueado" | "transicionando" | "abierto";
+export type SeccionCumpleanos = "mensaje" | "especial" | "recuerdos" | "deseo";
 export type Vista = "celebracion" | "album";
 export type IconoCualidad = "sun" | "smile" | "star" | "compass" | "sparkles";
 

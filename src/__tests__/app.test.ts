@@ -6,14 +6,23 @@ import {
   CARTA_SALUDO,
   CUALIDADES_ESPECIALES,
   DESEOS_SORPRESA,
+  DURACION_FADE_OVERLAY_MS,
+  DURACION_TRANSICION_MS,
   FIRMA_AUTOR,
   FOTOS_PLANAS,
   FRASES_DESTACADAS,
   PASTEL_CONFIG,
+  PAUSA_EN_CADA_FOTO_MS,
   RECUERDOS,
   SUBTITULO_PORTADA,
+  TEXTO_BOTON_RECORRIDO,
+  TEXTO_BOTON_SALTAR_INTRO,
   TEXTO_PIE,
+  TEXTO_PROLOGO_TRANSICION,
+  TIEMPO_LECTURA_FIRMA_MS,
+  TIEMPO_POR_PARRAFO_MS,
   TITULO_PORTADA,
+  VELOCIDAD_AUTOSCROLL_PX_SEG,
 } from "../data/cumpleanos";
 import { recurso } from "../utils/ruta";
 
@@ -23,9 +32,12 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
     expect(recurso("/album/01.webp")).toBe(`${import.meta.env.BASE_URL}album/01.webp`);
   });
 
-  it("La portada y la carta tienen textos válidos y frases destacadas reales", () => {
+  it("La portada, el prólogo y la carta tienen textos válidos y frases destacadas reales", () => {
     expect(TITULO_PORTADA.length).toBeGreaterThan(5);
     expect(SUBTITULO_PORTADA.length).toBeGreaterThan(20);
+    expect(TEXTO_BOTON_RECORRIDO.length).toBeGreaterThan(5);
+    expect(TEXTO_BOTON_SALTAR_INTRO.length).toBeGreaterThan(2);
+    expect(TEXTO_PROLOGO_TRANSICION.length).toBeGreaterThan(15);
     expect(CARTA_SALUDO.length).toBeGreaterThan(0);
     expect(CARTA_PARRAFOS.length).toBeGreaterThanOrEqual(3);
     expect(FIRMA_AUTOR.length).toBeGreaterThan(0);
@@ -34,6 +46,15 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
     for (const frase of FRASES_DESTACADAS) {
       expect(textoCompletoCarta).toContain(frase.toLowerCase());
     }
+  });
+
+  it("Los tiempos calibrados del recorrido cinematográfico son positivos", () => {
+    expect(DURACION_TRANSICION_MS).toBeGreaterThan(0);
+    expect(DURACION_FADE_OVERLAY_MS).toBeGreaterThan(0);
+    expect(TIEMPO_POR_PARRAFO_MS).toBeGreaterThan(0);
+    expect(TIEMPO_LECTURA_FIRMA_MS).toBeGreaterThan(0);
+    expect(VELOCIDAD_AUTOSCROLL_PX_SEG).toBeGreaterThan(0);
+    expect(PAUSA_EN_CADA_FOTO_MS).toBeGreaterThan(0);
   });
 
   it("El Bento incluye al menos 5 cualidades especiales y 5 deseos sorpresa", () => {
@@ -71,6 +92,9 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
     const todoElCopy = [
       TITULO_PORTADA,
       SUBTITULO_PORTADA,
+      TEXTO_BOTON_RECORRIDO,
+      TEXTO_BOTON_SALTAR_INTRO,
+      TEXTO_PROLOGO_TRANSICION,
       CARTA_SALUDO,
       ...CARTA_PARRAFOS,
       CARTA_DESPEDIDA,

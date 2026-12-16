@@ -1,8 +1,20 @@
-import { useEffect, useState } from "react";
-import { MotionConfig } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { MotionConfig, useReducedMotion } from "motion/react";
+import { Sparkles } from "lucide-react";
 
-import type { SeccionCumpleanos, Vista } from "./types";
-import { TEXTO_PIE } from "./data/cumpleanos";
+import type { Fase, SeccionCumpleanos, Vista } from "./types";
+import {
+  DURACION_FADE_OVERLAY_MS,
+  DURACION_TRANSICION_MS,
+  ETIQUETA_PORTADA,
+  MODO_AUTOMATICO_INICIAL,
+  PAUSA_EN_CADA_FOTO_MS,
+  SUBTITULO_PORTADA,
+  TEXTO_PIE,
+  TIEMPO_LECTURA_FIRMA_MS,
+  TITULO_PORTADA,
+  VELOCIDAD_AUTOSCROLL_PX_SEG,
+} from "./data/cumpleanos";
 import { dispararChispaSuave, dispararConfetiCumpleanos } from "./utils/confetti";
 import {
   tocarDestello,
@@ -10,44 +22,120 @@ import {
   tocarSoplido,
 } from "./utils/sonidoFestivo";
 import { useHistorialCapas } from "./hooks/useHistorialCapas";
+import { useWakeLock } from "./hooks/useWakeLock";
 
 import { DestellosDeFondo } from "./components/DestellosDeFondo";
+import { OverlayCumpleanos } from "./components/OverlayCumpleanos";
 import { BarraCumpleanos } from "./components/BarraCumpleanos";
-import { PortadaCumpleanos } from "./components/PortadaCumpleanos";
 import { CartaCumpleanos } from "./components/CartaCumpleanos";
 import { BentoEspecial } from "./components/BentoEspecial";
 import { RecuerdosCumpleanos } from "./components/RecuerdosCumpleanos";
 import { PastelInteractivo } from "./components/PastelInteractivo";
 import { AlbumSeccion } from "./components/AlbumSeccion";
 import { Visor } from "./components/Visor";
+import { AuroraText } from "./components/ui/AuroraText";
+
+function esPreviewRecorrido(): boolean {
+  if (typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("preview") === "recorrido";
+}
 
 export default function App() {
+  const previewInicial = esPreviewRecorrido();
+
+  const [fase, setFase] = useState<Fase>(previewInicial ? "abierto" : "bloqueado");
+  const [overlayMontado, setOverlayMontado] = useState(!previewInicial);
   const [vista, setVista] = useState<Vista>("celebracion");
-  const [seccionActiva, setSeccionActiva] = useState<SeccionCumpleanos>("portada");
+  const [seccionActiva, setSeccionActiva] = useState<SeccionCumpleanos>("mensaje");
   const [visor, setVisor] = useState<number | null>(null);
   const [silenciado, setSilenciado] = useState(false);
 
-  // Gestión del botón/gesto "atrás" en móvil para cerrar visor o álbum
+  const [modoAuto, setModoAuto] = useState(
+    previewInicial ? false : MODO_AUTOMATICO_INICIAL,
+  );
+  const [cartaCompleta, setCartaCompleta] = useState(previewInicial);
+  const [forzarCartaCompleta, setForzarCartaCompleta] = useState(previewInicial);
+  const [recorridoTerminado, setRecorridoTerminado] = useState(false);
+  const [claveCarta, setClaveCarta] = useState(0);
+  const [clavePastel, setClavePastel] = useState(0);
+
+  const paradasFotosRef = useRef<Set<number>>(new Set());
+  const timeoutsRef = useRef<number[]>([]);
+  const reduceMotion = useReducedMotion();
+
+  const abierto = fase === "abierto";
+
+  // Mantiene la pantalla activa mientras corre el recorrido automático
+  useWakeLock(abierto && modoAuto && !recorridoTerminado);
+
+  // Botón/gesto "atrás" del celular: cierra visor o álbum sin salir de la página
   const capasAbiertas = (visor !== null ? 1 : 0) + (vista === "album" ? 1 : 0);
   useHistorialCapas(capasAbiertas, () => {
     if (visor !== null) setVisor(null);
     else if (vista === "album") cambiarVista("celebracion");
   });
 
-  // Evita scroll de fondo cuando el visor está abierto
+  // Limpieza de timeouts pendientes al desmontar
   useEffect(() => {
-    document.body.style.overflow = visor === null ? "" : "hidden";
+    const timeouts = timeoutsRef;
+    return () => {
+      timeouts.current.forEach((t) => window.clearTimeout(t));
+    };
+  }, []);
+
+  // Bloquea el scroll del body mientras el overlay o el visor están abiertos
+  useEffect(() => {
+    document.body.style.overflow = abierto && visor === null ? "" : "hidden";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [visor]);
+  }, [abierto, visor]);
 
-  // Seguimiento de sección activa en la barra editorial
+  // Detección de interacción manual: cede el control de inmediato si el usuario desliza o usa teclado
   useEffect(() => {
-    if (vista !== "celebracion") return;
+    if (!abierto || vista !== "celebracion") return;
+    let touchInicioY: number | null = null;
+
+    const cederControlManual = () => {
+      setModoAuto(false);
+      setForzarCartaCompleta(true);
+    };
+
+    const alTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) touchInicioY = e.touches[0].clientY;
+    };
+
+    const alTouchMove = (e: TouchEvent) => {
+      if (touchInicioY === null || e.touches.length !== 1) return;
+      if (Math.abs(e.touches[0].clientY - touchInicioY) > 10) cederControlManual();
+    };
+
+    const alWheel = () => cederControlManual();
+    const alKeyDown = (e: KeyboardEvent) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) {
+        cederControlManual();
+      }
+    };
+
+    window.addEventListener("touchstart", alTouchStart, { passive: true });
+    window.addEventListener("touchmove", alTouchMove, { passive: true });
+    window.addEventListener("wheel", alWheel, { passive: true });
+    window.addEventListener("keydown", alKeyDown);
+
+    return () => {
+      window.removeEventListener("touchstart", alTouchStart);
+      window.removeEventListener("touchmove", alTouchMove);
+      window.removeEventListener("wheel", alWheel);
+      window.removeEventListener("keydown", alKeyDown);
+    };
+  }, [abierto, vista]);
+
+  // Seguimiento de capítulo activo para el HUD
+  useEffect(() => {
+    if (!abierto || vista !== "celebracion") return;
 
     const actualizarSeccion = () => {
-      const umbral = window.innerHeight * 0.42;
+      const umbral = window.innerHeight * 0.45;
       const orden: SeccionCumpleanos[] = ["deseo", "recuerdos", "especial", "mensaje"];
       for (const id of orden) {
         const el = document.getElementById(`seccion-${id}`);
@@ -56,13 +144,140 @@ export default function App() {
           return;
         }
       }
-      setSeccionActiva("portada");
+      setSeccionActiva("mensaje");
     };
 
     actualizarSeccion();
     window.addEventListener("scroll", actualizarSeccion, { passive: true });
     return () => window.removeEventListener("scroll", actualizarSeccion);
-  }, [vista]);
+  }, [abierto, vista]);
+
+  // Motor de Auto-Scroll Cinematográfico con pausas en Polaroids y parada final en el pastel
+  useEffect(() => {
+    if (
+      !abierto ||
+      vista !== "celebracion" ||
+      !modoAuto ||
+      !cartaCompleta ||
+      recorridoTerminado ||
+      visor !== null ||
+      reduceMotion
+    ) {
+      return;
+    }
+
+    let rafId: number | null = null;
+    let ultimoTiempo: number | null = null;
+    let pausadoHasta = performance.now() + TIEMPO_LECTURA_FIRMA_MS;
+    let scrollAcumulado = window.scrollY;
+
+    const pasoScroll = (ahora: number) => {
+      if (ultimoTiempo === null) ultimoTiempo = ahora;
+      const dt = Math.min(64, ahora - ultimoTiempo);
+      ultimoTiempo = ahora;
+
+      if (ahora < pausadoHasta) {
+        scrollAcumulado = window.scrollY;
+        rafId = requestAnimationFrame(pasoScroll);
+        return;
+      }
+
+      const seccionClimax = document.querySelector<HTMLElement>("[data-parada-climax]");
+      const centroPantalla = window.innerHeight * 0.5;
+      if (seccionClimax) {
+        const rectClimax = seccionClimax.getBoundingClientRect();
+        const centroClimax = rectClimax.top + rectClimax.height / 2;
+        if (centroClimax <= centroPantalla + 16) {
+          setRecorridoTerminado(true);
+          setModoAuto(false);
+          return;
+        }
+      }
+
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6) {
+        setRecorridoTerminado(true);
+        setModoAuto(false);
+        return;
+      }
+
+      const fotos = document.querySelectorAll<HTMLElement>("[data-parada-foto]");
+      for (const el of fotos) {
+        const idx = Number(el.dataset.paradaFoto);
+        if (!paradasFotosRef.current.has(idx)) {
+          const rect = el.getBoundingClientRect();
+          const centroFoto = rect.top + rect.height / 2;
+          if (Math.abs(centroFoto - centroPantalla) <= 22) {
+            paradasFotosRef.current.add(idx);
+            pausadoHasta = ahora + PAUSA_EN_CADA_FOTO_MS;
+            rafId = requestAnimationFrame(pasoScroll);
+            return;
+          }
+        }
+      }
+
+      scrollAcumulado += (VELOCIDAD_AUTOSCROLL_PX_SEG * dt) / 1000;
+      window.scrollTo({ top: scrollAcumulado, behavior: "instant" });
+      rafId = requestAnimationFrame(pasoScroll);
+    };
+
+    rafId = requestAnimationFrame(pasoScroll);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [abierto, vista, modoAuto, cartaCompleta, recorridoTerminado, visor, reduceMotion]);
+
+  const comenzarRecorrido = () => {
+    if (fase !== "bloqueado") return;
+    setFase("transicionando");
+    dispararChispaSuave();
+    tocarDestello(silenciado);
+
+    timeoutsRef.current.push(
+      window.setTimeout(() => {
+        setFase("abierto");
+        window.scrollTo({ top: 0 });
+        timeoutsRef.current.push(
+          window.setTimeout(() => setOverlayMontado(false), DURACION_FADE_OVERLAY_MS),
+        );
+      }, DURACION_TRANSICION_MS),
+    );
+  };
+
+  const saltarIntro = () => {
+    setFase("abierto");
+    setOverlayMontado(false);
+    setModoAuto(false);
+    setForzarCartaCompleta(true);
+    setCartaCompleta(true);
+    dispararChispaSuave();
+    tocarDestello(silenciado);
+    window.scrollTo({ top: 0 });
+  };
+
+  const alternarModoAuto = () => {
+    setModoAuto((actual) => {
+      const nuevo = !actual;
+      if (nuevo) {
+        setRecorridoTerminado(false);
+        setForzarCartaCompleta(true);
+        setCartaCompleta(true);
+      }
+      return nuevo;
+    });
+  };
+
+  const reiniciarRecorrido = () => {
+    setVisor(null);
+    setVista("celebracion");
+    paradasFotosRef.current.clear();
+    setRecorridoTerminado(false);
+    setCartaCompleta(false);
+    setForzarCartaCompleta(false);
+    setModoAuto(MODO_AUTOMATICO_INICIAL);
+    setClaveCarta((k) => k + 1);
+    setClavePastel((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const cambiarVista = (nuevaVista: Vista) => {
     setVisor(null);
@@ -71,26 +286,17 @@ export default function App() {
   };
 
   const irASeccion = (seccion: SeccionCumpleanos) => {
-    if (seccion === "portada") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
     const el = document.getElementById(`seccion-${seccion}`);
     if (el) {
+      setModoAuto(false);
+      setForzarCartaCompleta(true);
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  const abrirFelicitacion = () => {
-    dispararChispaSuave();
-    tocarDestello(silenciado);
-    irASeccion("mensaje");
-  };
-
-  const lanzarConfeti = () => {
-    dispararConfetiCumpleanos();
-    tocarFanfarriaCumpleanos(silenciado);
-  };
+  const manejarCartaCompleta = useCallback(() => {
+    setCartaCompleta(true);
+  }, []);
 
   const celebrarDeseoBento = () => {
     dispararChispaSuave();
@@ -108,47 +314,81 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#F6F2EA] antialiased">
+      <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#F5F2FF] antialiased">
         <DestellosDeFondo count={16} />
 
         <BarraCumpleanos
+          abierto={abierto}
           vista={vista}
           seccionActiva={seccionActiva}
           silenciado={silenciado}
+          modoAuto={modoAuto}
           onAlternarSonido={() => setSilenciado((s) => !s)}
+          onAlternarModoAuto={alternarModoAuto}
           onCambiarVista={cambiarVista}
+          onReiniciar={reiniciarRecorrido}
           onIrASeccion={irASeccion}
         />
 
         <main
-          className={`relative z-10 mx-auto px-4 pt-20 pb-14 sm:px-6 sm:pt-24 sm:pb-16 ${
+          aria-hidden={!abierto}
+          inert={!abierto ? true : undefined}
+          className={`relative z-10 mx-auto px-4 pt-20 pb-14 transition-all duration-700 ease-out sm:px-6 sm:pt-24 sm:pb-16 ${
             vista === "album" ? "max-w-6xl" : "max-w-4xl"
-          }`}
+          } ${abierto ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
         >
           {vista === "celebracion" ? (
             <>
-              <PortadaCumpleanos
-                onAbrirFelicitacion={abrirFelicitacion}
-                onLanzarConfeti={lanzarConfeti}
-                onIrASeccion={irASeccion}
+              {/* Cabecera de apertura del recorrido con el único <h1> de la vista */}
+              <header className="mx-auto max-w-2xl pt-2 pb-4 text-center sm:pt-4">
+                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534]/90 px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+                  <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
+                  <span>{ETIQUETA_PORTADA}</span>
+                </div>
+                <h1 className="fuente-serif text-3xl leading-[1.14] font-bold tracking-tight text-[#F5F2FF] sm:text-4xl md:text-5xl">
+                  <AuroraText>{TITULO_PORTADA}</AuroraText>
+                </h1>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#C4B9DB] sm:text-base">
+                  {SUBTITULO_PORTADA}
+                </p>
+              </header>
+
+              <CartaCumpleanos
+                key={claveCarta}
+                abierto={abierto}
+                modoAuto={modoAuto}
+                forzarCompleta={forzarCartaCompleta}
+                onCartaCompleta={manejarCartaCompleta}
               />
-              <CartaCumpleanos />
+
               <BentoEspecial onNuevoDeseo={celebrarDeseoBento} />
+
               <RecuerdosCumpleanos onAbrirAlbum={() => cambiarVista("album")} />
+
               <PastelInteractivo
+                key={clavePastel}
                 onSoplarVela={manejarSoplarVela}
                 onCelebrarVelas={manejarCelebrarVelas}
                 onAbrirAlbum={() => cambiarVista("album")}
+                onReiniciar={reiniciarRecorrido}
               />
             </>
           ) : (
             <AlbumSeccion onAbrir={setVisor} onVolver={() => cambiarVista("celebracion")} />
           )}
 
-          <footer className="mt-8 border-t border-amber-200/12 pt-6 text-center text-xs text-[#A8A29E]">
+          <footer className="mt-8 border-t border-violet-300/15 pt-6 text-center text-xs text-[#A79AC2]">
             {TEXTO_PIE}
           </footer>
         </main>
+
+        {overlayMontado && (
+          <OverlayCumpleanos
+            fase={fase}
+            onComenzar={comenzarRecorrido}
+            onSaltarIntro={saltarIntro}
+          />
+        )}
 
         {visor !== null && (
           <Visor indice={visor} onCambiar={setVisor} onCerrar={() => setVisor(null)} />

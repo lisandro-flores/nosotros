@@ -17,14 +17,14 @@ interface DestelloItem {
 }
 
 const COLORES_DESTELLO = [
-  "text-[#F5C451]",
+  "text-[#C4B5FD]",
+  "text-[#A78BFA]",
   "text-[#FDE68A]",
-  "text-[#34D399]",
-  "text-[#94A3B8]",
+  "text-[#F5F2FF]",
 ];
 
 /**
- * ✨ DESTELLOS ESTELARES Y HALOS AMBIENTALES PARA FONDO OBSIDIANA
+ * ✨ DESTELLOS ESTELARES Y HALOS AMATISTA PARA FONDO NOCTURNO
  * Estrellas y chispas geométricas sin corazones, con distribución determinista por sesión.
  */
 export function DestellosDeFondo({ count = 16 }: { count?: number }) {
@@ -53,24 +53,24 @@ export function DestellosDeFondo({ count = 16 }: { count?: number }) {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none">
-      {/* Halos y rayos ambientales sutiles sobre obsidiana */}
+      {/* Halos radiales en violeta real, amatista y un destello champán sutil */}
       <div
         className="absolute -top-32 left-1/2 h-[420px] w-[min(92vw,760px)] -translate-x-1/2 rounded-full blur-3xl"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(245, 196, 81, 0.11) 0%, rgba(17, 24, 39, 0.35) 50%, transparent 75%)",
+            "radial-gradient(ellipse at center, rgba(139, 92, 246, 0.18) 0%, rgba(88, 28, 135, 0.28) 48%, transparent 75%)",
         }}
       />
       <div
         className="absolute top-[42%] -left-24 h-72 w-72 rounded-full blur-3xl"
         style={{
-          background: "radial-gradient(circle, rgba(52, 211, 153, 0.06) 0%, transparent 70%)",
+          background: "radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 70%)",
         }}
       />
       <div
         className="absolute right-[-6rem] bottom-[12%] h-80 w-80 rounded-full blur-3xl"
         style={{
-          background: "radial-gradient(circle, rgba(245, 196, 81, 0.07) 0%, transparent 72%)",
+          background: "radial-gradient(circle, rgba(245, 196, 81, 0.08) 0%, transparent 72%)",
         }}
       />
 
@@ -88,7 +88,7 @@ export function DestellosDeFondo({ count = 16 }: { count?: number }) {
               "--opacidad-max": d.opacidadMax,
               "--rot-inicial": `${d.rotInicial}deg`,
               "--rot-final": `${d.rotFinal}deg`,
-              filter: "drop-shadow(0 0 6px rgba(245, 196, 81, 0.25))",
+              filter: "drop-shadow(0 0 6px rgba(167, 139, 250, 0.3))",
             } as CSSProperties
           }
         >

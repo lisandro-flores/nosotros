@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { recurso } from "../utils/ruta";
 import type { FotoAlbum } from "../types";
 
-/** Miniatura del álbum con marco nocturno y carga suave */
+/** Miniatura del álbum con marco amatista nocturno y carga suave */
 export function Miniatura({
   foto,
   etiqueta = "Ver foto en grande",
@@ -24,7 +24,7 @@ export function Miniatura({
       whileHover={reduceMotion ? undefined : { scale: 1.01 }}
       whileTap={reduceMotion ? undefined : { scale: 0.98 }}
       transition={{ type: "spring", stiffness: 320, damping: 26 }}
-      className="block w-full overflow-hidden rounded-xl bg-[#141824] shadow-lg shadow-black/50 ring-1 ring-amber-200/15 transition-shadow hover:ring-amber-300/45 touch-manipulation"
+      className="block w-full overflow-hidden rounded-xl bg-[#171026] shadow-lg shadow-black/55 ring-1 ring-violet-300/18 transition-shadow hover:ring-violet-300/45 touch-manipulation"
       style={{ aspectRatio: `${foto.w} / ${foto.h}` }}
     >
       <img

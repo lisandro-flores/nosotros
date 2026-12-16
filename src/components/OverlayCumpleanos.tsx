@@ -1,0 +1,101 @@
+import { Cake, Play, Sparkles } from "lucide-react";
+import {
+  DURACION_FADE_OVERLAY_MS,
+  ETIQUETA_PORTADA,
+  SUBTITULO_PORTADA,
+  TEXTO_BOTON_RECORRIDO,
+  TEXTO_BOTON_SALTAR_INTRO,
+  TEXTO_PROLOGO_TRANSICION,
+  TITULO_PORTADA,
+} from "../data/cumpleanos";
+import type { Fase } from "../types";
+import { DestellosDeFondo } from "./DestellosDeFondo";
+import { AuroraText } from "./ui/AuroraText";
+import { ShimmerButton } from "./ui/ShimmerButton";
+
+/**
+ * ✨ OVERLAY DE APERTURA Y TRANSICIÓN CINEMATOGRÁFICA (FASES 1 → 2 → 3)
+ * - Fase 1 ("bloqueado"): pantalla de bienvenida con medallón, título AuroraText y CTA del recorrido.
+ * - Fase 2 ("transicionando"): prólogo breve en penumbra preparando el inicio de la carta.
+ * - Fase 3 ("abierto"): fundido suave hacia el recorrido guiado.
+ */
+export function OverlayCumpleanos({
+  fase,
+  onComenzar,
+  onSaltarIntro,
+}: {
+  fase: Fase;
+  onComenzar: () => void;
+  onSaltarIntro: () => void;
+}) {
+  const abierto = fase === "abierto";
+
+  return (
+    <div
+      style={{ transitionDuration: `${DURACION_FADE_OVERLAY_MS}ms` }}
+      className={`fondo-editorial fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden px-6 text-center transition-opacity ease-in-out ${
+        abierto ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
+    >
+      <DestellosDeFondo count={14} />
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/4 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-violet-600/18 blur-3xl"
+      />
+
+      {/* Fase 1: bienvenida */}
+      <div
+        className={`relative mx-auto flex max-w-xl flex-col items-center transition-all duration-700 ease-out ${
+          fase === "bloqueado"
+            ? "scale-100 opacity-100"
+            : "pointer-events-none scale-95 opacity-0"
+        }`}
+      >
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-violet-300/30 bg-[#1B1130]/90 shadow-[0_0_32px_rgba(139,92,246,0.32)] backdrop-blur-xl">
+          <Cake className="h-9 w-9 text-[#F5C451]" aria-hidden />
+        </div>
+
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#DDD6FE] uppercase backdrop-blur-md">
+          <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
+          <span>{ETIQUETA_PORTADA}</span>
+        </div>
+
+        <p className="fuente-serif text-4xl leading-[1.12] font-bold tracking-tight text-[#F5F2FF] sm:text-5xl md:text-6xl">
+          <AuroraText>{TITULO_PORTADA}</AuroraText>
+        </p>
+
+        <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#C4B9DB] sm:text-lg">
+          {SUBTITULO_PORTADA}
+        </p>
+
+        <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
+          <ShimmerButton onClick={onComenzar}>
+            <Play className="h-4 w-4 text-[#F5C451]" fill="currentColor" aria-hidden />
+            <span>{TEXTO_BOTON_RECORRIDO}</span>
+          </ShimmerButton>
+
+          <button
+            type="button"
+            onClick={onSaltarIntro}
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-violet-300/20 bg-[#150E22]/75 px-5 py-2.5 text-sm font-medium text-[#C4B9DB] backdrop-blur-md transition hover:border-violet-300/45 hover:text-[#F5F2FF] active:scale-95 touch-manipulation"
+          >
+            {TEXTO_BOTON_SALTAR_INTRO}
+          </button>
+        </div>
+      </div>
+
+      {/* Fase 2: susurro breve en penumbra */}
+      <div
+        aria-live="polite"
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center px-8 sm:px-12 transition-opacity duration-700 ease-in-out ${
+          fase === "transicionando" ? "opacity-100 delay-200" : "opacity-0"
+        }`}
+      >
+        <p className="fuente-serif max-w-md text-2xl leading-relaxed text-[#DDD6FE] italic sm:max-w-xl sm:text-3xl md:text-4xl">
+          “{TEXTO_PROLOGO_TRANSICION}”
+        </p>
+      </div>
+    </div>
+  );
+}

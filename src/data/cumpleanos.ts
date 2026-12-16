@@ -10,13 +10,26 @@ import { recurso } from "../utils/ruta";
 export const NOMBRE_FESTEJADA = "Mary";
 export const FIRMA_AUTOR = "Lisandro";
 
-// Acto 1 — Portada editorial
+// Acto 1 — Apertura del recorrido cinematográfico
 export const ETIQUETA_PORTADA = "Celebración de cumpleaños";
 export const TITULO_PORTADA = `¡Feliz cumpleaños, ${NOMBRE_FESTEJADA}!`;
 export const SUBTITULO_PORTADA =
   "Hoy es un gran día para felicitarte, celebrar tu vida y recordarte lo valiosa y especial que eres.";
 export const TEXTO_BOTON_ABRIR = "Abrir felicitación";
 export const TEXTO_BOTON_CONFETI = "Lanzar confeti";
+export const TEXTO_BOTON_RECORRIDO = "Comenzar el recorrido";
+export const TEXTO_BOTON_SALTAR_INTRO = "Ir directo";
+export const TEXTO_PROLOGO_TRANSICION =
+  "Ponte cómoda y disfruta... hoy celebramos tu día y lo especial que eres.";
+
+// Calibración de tiempos del recorrido (Modo Cine y carta progresiva)
+export const MODO_AUTOMATICO_INICIAL = true;
+export const DURACION_TRANSICION_MS = 2200;
+export const DURACION_FADE_OVERLAY_MS = 900;
+export const TIEMPO_POR_PARRAFO_MS = 6500;
+export const TIEMPO_LECTURA_FIRMA_MS = 2800;
+export const VELOCIDAD_AUTOSCROLL_PX_SEG = 52;
+export const PAUSA_EN_CADA_FOTO_MS = 3800;
 
 // Acto 2 — Carta de felicitación
 export const CARTA_ETIQUETA = "Edición especial · Tu día";

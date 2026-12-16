@@ -77,7 +77,7 @@ export function Visor({
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: reduceMotion ? 0.12 : 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[70] flex flex-col bg-[#07090E]/96 text-[#F6F2EA] backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex flex-col bg-[#080510]/96 text-[#F5F2FF] backdrop-blur-md"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
       onTouchStart={(e) => {
         inicioX.current = e.touches[0].clientX;
@@ -89,48 +89,45 @@ export function Visor({
         if (Math.abs(delta) > 50) (delta < 0 ? siguiente : anterior)();
       }}
     >
-      {/* Barra superior */}
       <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
-        <span className="text-sm font-medium text-[#FDE68A]/85 tabular-nums">
+        <span className="text-sm font-medium text-[#DDD6FE] tabular-nums">
           {indice + 1} / {total}
         </span>
         <button
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar visor"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-[#F6F2EA] transition hover:bg-white/10 hover:text-[#FDE68A] active:scale-90 touch-manipulation"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-[#F5F2FF] transition hover:bg-white/10 hover:text-[#FDE68A] active:scale-90 touch-manipulation"
         >
           <X className="h-6 w-6" />
         </button>
       </div>
 
-      {/* Imagen + flechas */}
       <div className="relative mx-auto flex min-h-0 w-full max-w-4xl flex-1 items-center justify-center px-3">
         <ImagenVisor key={foto.id} foto={foto} />
         <button
           type="button"
           onClick={anterior}
           aria-label="Foto anterior"
-          className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-amber-200/20 bg-[#141824]/80 text-[#F6F2EA] backdrop-blur-sm transition hover:border-amber-300/45 hover:bg-[#1C2130] active:scale-90 sm:left-4 touch-manipulation"
+          className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#171026]/85 text-[#F5F2FF] backdrop-blur-sm transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:left-4 touch-manipulation"
         >
-          <ChevronLeft className="h-6 w-6 text-[#FDE68A]" />
+          <ChevronLeft className="h-6 w-6 text-[#DDD6FE]" />
         </button>
         <button
           type="button"
           onClick={siguiente}
           aria-label="Foto siguiente"
-          className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-amber-200/20 bg-[#141824]/80 text-[#F6F2EA] backdrop-blur-sm transition hover:border-amber-300/45 hover:bg-[#1C2130] active:scale-90 sm:right-4 touch-manipulation"
+          className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#171026]/85 text-[#F5F2FF] backdrop-blur-sm transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:right-4 touch-manipulation"
         >
-          <ChevronRight className="h-6 w-6 text-[#FDE68A]" />
+          <ChevronRight className="h-6 w-6 text-[#DDD6FE]" />
         </button>
       </div>
 
-      {/* Pie: capítulo, fecha y nota */}
       <div className="mx-auto w-full max-w-xl px-6 py-4 text-center">
         <p className="text-xs tracking-[0.2em] text-[#F5C451] uppercase">{foto.fecha}</p>
-        <p className="fuente-serif mt-0.5 text-lg text-[#F6F2EA] sm:text-xl">{foto.capitulo}</p>
+        <p className="fuente-serif mt-0.5 text-lg text-[#F5F2FF] sm:text-xl">{foto.capitulo}</p>
         {foto.nota && (
-          <p className="fuente-manuscrita mt-1 text-xl text-[#FDE68A] sm:text-2xl">{foto.nota}</p>
+          <p className="fuente-manuscrita mt-1 text-xl text-[#DDD6FE] sm:text-2xl">{foto.nota}</p>
         )}
       </div>
     </motion.div>

@@ -1,9 +1,8 @@
 import { motion, useScroll } from "motion/react";
-import { ArrowLeft, Cake, Camera, Volume2, VolumeX } from "lucide-react";
-import { NOMBRE_FESTEJADA } from "../data/cumpleanos";
+import { ArrowLeft, Camera, Film, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { SeccionCumpleanos, Vista } from "../types";
 
-const CAPITULOS: { id: Exclude<SeccionCumpleanos, "portada">; label: string }[] = [
+const CAPITULOS: { id: SeccionCumpleanos; label: string }[] = [
   { id: "mensaje", label: "Carta" },
   { id: "especial", label: "Lo especial" },
   { id: "recuerdos", label: "Recuerdos" },
@@ -11,24 +10,32 @@ const CAPITULOS: { id: Exclude<SeccionCumpleanos, "portada">; label: string }[] 
 ];
 
 /**
- * 🎛️ BARRA SUPERIOR NOCTURNA DE CUMPLEAÑOS
- * - Progreso sutil de lectura en oro champán / salvia luminosa
- * - Navegación rápida en md+ para mantener 360px despejado y sin overflow
- * - Controles táctiles (>= 44px) de sonido y acceso al álbum
+ * 🎛️ HUD FLOTANTE DEL RECORRIDO (AMATISTA NOCTURNA)
+ * - Barra de progreso violeta-champán superior
+ * - Control de sonido, navegación de capítulos (md+), Reiniciar, Modo Cine/Manual y Álbum
+ * - Controles >= 44px y compactos para caber holgadamente en 360px
  */
 export function BarraCumpleanos({
+  abierto,
   vista,
   seccionActiva,
   silenciado,
+  modoAuto,
   onAlternarSonido,
+  onAlternarModoAuto,
   onCambiarVista,
+  onReiniciar,
   onIrASeccion,
 }: {
+  abierto: boolean;
   vista: Vista;
   seccionActiva: SeccionCumpleanos;
   silenciado: boolean;
+  modoAuto: boolean;
   onAlternarSonido: () => void;
+  onAlternarModoAuto: () => void;
   onCambiarVista: (vista: Vista) => void;
+  onReiniciar: () => void;
   onIrASeccion: (seccion: SeccionCumpleanos) => void;
 }) {
   const { scrollYProgress } = useScroll();
@@ -37,41 +44,45 @@ export function BarraCumpleanos({
     <>
       <motion.div
         aria-hidden
-        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#F5C451] via-[#FDE68A] to-[#34D399]"
+        className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#8B5CF6] via-[#C4B5FD] to-[#F5C451]"
         style={{ scaleX: scrollYProgress }}
       />
 
       <header
-        style={{ paddingTop: "max(0.65rem, env(safe-area-inset-top))" }}
-        className="fixed inset-x-0 top-0 z-40 border-b border-amber-200/12 bg-[#090B10]/82 backdrop-blur-xl"
+        aria-hidden={!abierto}
+        inert={!abierto ? true : undefined}
+        style={{ paddingTop: "max(0.6rem, env(safe-area-inset-top))" }}
+        className={`fixed inset-x-0 top-0 z-40 border-b border-violet-300/15 bg-[#0B0714]/84 backdrop-blur-xl transition-all duration-500 ${
+          abierto ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-4 opacity-0"
+        }`}
       >
         <div
           className={`mx-auto flex items-center justify-between gap-2 px-3 py-2 sm:px-6 ${
             vista === "album" ? "max-w-6xl" : "max-w-4xl"
           }`}
         >
+          {/* Izquierda: Sonido */}
           <button
             type="button"
-            onClick={() => {
-              if (vista === "album") {
-                onCambiarVista("celebracion");
-              } else {
-                onIrASeccion("portada");
-              }
-            }}
-            className="inline-flex min-h-11 min-w-0 items-center gap-2 rounded-full border border-amber-200/15 bg-[#11141D]/85 px-3.5 text-xs sm:text-sm font-medium text-[#F6F2EA] shadow-sm transition hover:border-amber-300/35 active:scale-95 touch-manipulation"
-            aria-label="Ir al inicio de la felicitación"
+            onClick={onAlternarSonido}
+            aria-label={silenciado ? "Activar efectos de sonido" : "Silenciar efectos de sonido"}
+            aria-pressed={!silenciado}
+            title={silenciado ? "Sonido silenciado" : "Efectos de sonido activos"}
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-violet-300/20 bg-[#150E22]/90 px-2.5 sm:px-3.5 text-xs font-medium text-[#C4B9DB] shadow-sm transition hover:border-violet-300/45 hover:text-[#F5F2FF] active:scale-95 touch-manipulation"
           >
-            <Cake className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden />
-            <span className="truncate font-semibold tracking-tight">
-              Cumpleaños · {NOMBRE_FESTEJADA}
-            </span>
+            {silenciado ? (
+              <VolumeX className="h-4 w-4 text-[#A79AC2]" aria-hidden />
+            ) : (
+              <Volume2 className="h-4 w-4 text-[#F5C451]" aria-hidden />
+            )}
+            <span className="hidden sm:inline">{silenciado ? "Pausa" : "Sonido"}</span>
           </button>
 
+          {/* Centro (md+): Capítulos del recorrido */}
           {vista === "celebracion" && (
             <nav
-              aria-label="Secciones de la felicitación"
-              className="hidden md:flex items-center gap-1 rounded-full border border-amber-200/15 bg-[#11141D]/85 p-1 backdrop-blur-xl"
+              aria-label="Capítulos del recorrido"
+              className="hidden md:flex items-center gap-1 rounded-full border border-violet-300/18 bg-[#150E22]/90 p-1 backdrop-blur-xl"
             >
               {CAPITULOS.map((cap) => {
                 const activo = seccionActiva === cap.id;
@@ -82,8 +93,8 @@ export function BarraCumpleanos({
                     onClick={() => onIrASeccion(cap.id)}
                     className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-medium transition touch-manipulation ${
                       activo
-                        ? "bg-[#F5C451] text-[#090B10] font-semibold shadow-sm"
-                        : "text-[#B4B0A8] hover:bg-white/[0.06] hover:text-[#F6F2EA]"
+                        ? "bg-[#8B5CF6] text-[#F5F2FF] font-semibold shadow-sm shadow-violet-950/50"
+                        : "text-[#C4B9DB] hover:bg-white/[0.06] hover:text-[#F5F2FF]"
                     }`}
                   >
                     {cap.label}
@@ -93,36 +104,59 @@ export function BarraCumpleanos({
             </nav>
           )}
 
+          {/* Derecha: Reiniciar, Modo Cine/Manual y Álbum */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={onAlternarSonido}
-              aria-label={silenciado ? "Activar efectos de sonido" : "Silenciar efectos de sonido"}
-              aria-pressed={!silenciado}
-              title={silenciado ? "Sonido silenciado" : "Efectos de sonido activos"}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-amber-200/15 bg-[#11141D]/85 px-2.5 text-[#B4B0A8] shadow-sm transition hover:border-amber-300/35 hover:text-[#F6F2EA] active:scale-95 touch-manipulation"
-            >
-              {silenciado ? (
-                <VolumeX className="h-4 w-4 text-[#A8A29E]" aria-hidden />
-              ) : (
-                <Volume2 className="h-4 w-4 text-[#F5C451]" aria-hidden />
-              )}
-            </button>
+            {vista === "celebracion" && (
+              <>
+                <button
+                  type="button"
+                  onClick={onReiniciar}
+                  aria-label="Reiniciar recorrido"
+                  title="Reiniciar recorrido desde el principio"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-violet-300/20 bg-[#150E22]/90 px-2.5 sm:px-3 text-xs font-medium text-[#C4B9DB] shadow-sm transition hover:border-violet-300/45 hover:text-[#F5F2FF] active:scale-95 touch-manipulation"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[#C4B5FD]" aria-hidden />
+                  <span className="hidden sm:inline">Reiniciar</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onAlternarModoAuto}
+                  aria-pressed={modoAuto}
+                  title={
+                    modoAuto
+                      ? "Modo Cine activo: avance automático (toca para modo manual)"
+                      : "Modo manual activo (toca para activar Modo Cine)"
+                  }
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-sm transition active:scale-95 touch-manipulation ${
+                    modoAuto
+                      ? "border-violet-300/45 bg-violet-900/55 text-[#DDD6FE] hover:bg-violet-900/75"
+                      : "border-violet-300/20 bg-[#150E22]/90 text-[#C4B9DB] hover:border-violet-300/45 hover:text-[#F5F2FF]"
+                  }`}
+                >
+                  <Film
+                    className={`h-3.5 w-3.5 ${modoAuto ? "text-[#F5C451]" : "text-[#A79AC2]"}`}
+                    aria-hidden
+                  />
+                  <span>{modoAuto ? "Cine" : "Manual"}</span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"
               onClick={() => onCambiarVista(vista === "celebracion" ? "album" : "celebracion")}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-amber-200/18 bg-[#11141D]/85 px-3.5 text-xs sm:text-sm font-medium text-[#F6F2EA] shadow-sm transition hover:border-amber-300/40 hover:bg-[#171B26] active:scale-95 touch-manipulation"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-violet-300/25 bg-[#150E22]/90 px-3 text-xs font-semibold text-[#F5F2FF] shadow-sm transition hover:border-violet-300/50 hover:bg-[#1F1534] active:scale-95 touch-manipulation"
             >
               {vista === "celebracion" ? (
                 <>
-                  <Camera className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden />
+                  <Camera className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden />
                   <span>Álbum</span>
                 </>
               ) : (
                 <>
-                  <ArrowLeft className="h-4 w-4 shrink-0 text-[#F5C451]" aria-hidden />
-                  <span>Inicio</span>
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-[#F5C451]" aria-hidden />
+                  <span>Recorrido</span>
                 </>
               )}
             </button>
