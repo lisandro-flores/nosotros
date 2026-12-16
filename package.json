@@ -1,7 +1,7 @@
 {
   "name": "nueva-etapa",
   "version": "1.0.0",
-  "description": "Pregunta romántica - SPA mobile-first",
+  "description": "Propuesta interactiva de cumpleaños - SPA mobile-first",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",

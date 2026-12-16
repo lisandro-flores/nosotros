@@ -5,12 +5,12 @@ import {
   INICIO_CAPITULO,
   TEXTO_ALBUM_SUBTITULO,
   TEXTO_ALBUM_TITULO,
-  TEXTO_VOLVER_CARTA,
-} from "../data/album";
+  TEXTO_VOLVER_CELEBRACION,
+} from "../data/cumpleanos";
 import { Aparecer } from "./Aparecer";
 import { Miniatura } from "./Miniatura";
 
-/** Álbum en su propia sección independiente: capítulos con collage y botón para volver a la carta */
+/** Álbum completo por capítulos en paleta editorial cálida */
 export function AlbumSeccion({
   onAbrir,
   onVolver,
@@ -19,38 +19,52 @@ export function AlbumSeccion({
   onVolver: () => void;
 }) {
   return (
-    <section className="animar-cambio-texto py-6">
+    <section className="py-6 sm:py-10">
       <div className="mb-8 flex justify-start">
         <button
           type="button"
           onClick={onVolver}
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-stone-900/70 px-4 py-2 text-sm text-stone-200 backdrop-blur-sm transition active:scale-95 active:bg-stone-800"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-900/18 bg-white px-4 py-2 text-sm font-medium text-[#1F1812] shadow-xs transition hover:border-amber-700/35 hover:bg-amber-50/70 active:scale-95 touch-manipulation"
         >
-          <ArrowLeft className="h-4 w-4 text-amber-400" aria-hidden />
-          {TEXTO_VOLVER_CARTA}
+          <ArrowLeft className="h-4 w-4 text-[#9A5B13]" aria-hidden />
+          <span>{TEXTO_VOLVER_CELEBRACION}</span>
         </button>
       </div>
 
       <Aparecer className="mb-12 text-center">
-        <Camera className="mx-auto mb-3 h-5 w-5 sm:h-6 sm:w-6 text-amber-400" aria-hidden />
-        <h2 className="fuente-serif text-3xl sm:text-4xl text-stone-100">{TEXTO_ALBUM_TITULO}</h2>
-        <p className="fuente-manuscrita mt-1 text-2xl sm:text-3xl text-amber-400/90">{TEXTO_ALBUM_SUBTITULO}</p>
-        <p className="mt-3 text-xs tracking-[0.2em] text-stone-400 uppercase">{FOTOS_PLANAS.length} momentos</p>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-100/65 px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#8A4B08] uppercase">
+          <Camera className="h-3.5 w-3.5 text-[#D95D39]" aria-hidden />
+          <span>{FOTOS_PLANAS.length} momentos</span>
+        </span>
+        <h1 className="fuente-serif mt-3 text-3xl font-bold text-[#1F1812] sm:text-4xl">
+          {TEXTO_ALBUM_TITULO}
+        </h1>
+        <p className="fuente-manuscrita mt-1.5 text-2xl text-[#9A5B13] sm:text-3xl">
+          {TEXTO_ALBUM_SUBTITULO}
+        </p>
       </Aparecer>
 
       <div className="space-y-16">
         {ALBUM.map((cap, c) => (
           <div key={cap.titulo}>
             <Aparecer className="mb-6 text-center">
-              <span className="text-[0.7rem] sm:text-xs font-medium tracking-[0.2em] text-amber-400/90 uppercase">{cap.fecha}</span>
-              <h3 className="fuente-serif mt-1 text-2xl sm:text-3xl text-stone-100">{cap.titulo}</h3>
-              <p className="fuente-manuscrita mt-1 text-xl sm:text-2xl text-rose-300/90">{cap.frase}</p>
+              <span className="text-xs font-semibold tracking-[0.18em] text-[#8A4B08] uppercase">
+                {cap.fecha}
+              </span>
+              <h2 className="fuente-serif mt-1 text-2xl font-bold text-[#1F1812] sm:text-3xl">
+                {cap.titulo}
+              </h2>
+              <p className="mt-1 text-sm text-[#5C4D41] sm:text-base">{cap.frase}</p>
             </Aparecer>
 
-            <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-4 gap-3 sm:gap-4 lg:gap-5">
+            <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 md:columns-4 lg:gap-5">
               {cap.fotos.map((foto, i) => (
-                <Aparecer key={foto.id} delay={(i % 2) * 120} className="mb-3 sm:mb-4 break-inside-avoid">
-                  <Miniatura foto={foto} onAbrir={() => onAbrir(INICIO_CAPITULO[c] + i)} />
+                <Aparecer key={foto.id} delay={(i % 2) * 80} className="mb-3 break-inside-avoid sm:mb-4">
+                  <Miniatura
+                    foto={foto}
+                    etiqueta={`Ver foto ${foto.id} de ${cap.titulo}`}
+                    onAbrir={() => onAbrir(INICIO_CAPITULO[c] + i)}
+                  />
                 </Aparecer>
               ))}
             </div>
@@ -62,13 +76,12 @@ export function AlbumSeccion({
         <button
           type="button"
           onClick={onVolver}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 bg-stone-900/70 px-6 py-3 text-sm text-stone-200 transition active:scale-95 active:bg-stone-800"
+          className="inline-flex min-h-12 items-center gap-2 rounded-full border border-amber-900/18 bg-white px-6 py-3 text-sm font-semibold text-[#1F1812] shadow-xs transition hover:border-amber-700/35 hover:bg-amber-50/70 active:scale-95 touch-manipulation"
         >
-          <ArrowLeft className="h-4 w-4 text-amber-400" aria-hidden />
-          {TEXTO_VOLVER_CARTA}
+          <ArrowLeft className="h-4 w-4 text-[#9A5B13]" aria-hidden />
+          <span>{TEXTO_VOLVER_CELEBRACION}</span>
         </button>
       </div>
     </section>
   );
 }
-

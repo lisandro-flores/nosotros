@@ -2,16 +2,24 @@ import { useState } from "react";
 import { recurso } from "../utils/ruta";
 import type { FotoAlbum } from "../types";
 
-/** Miniatura del álbum: aparece con fade suave cuando termina de cargar */
-export function Miniatura({ foto, onAbrir }: { foto: FotoAlbum; onAbrir: () => void }) {
+/** Miniatura del álbum con marco cálido editorial y carga suave */
+export function Miniatura({
+  foto,
+  etiqueta = "Ver foto en grande",
+  onAbrir,
+}: {
+  foto: FotoAlbum;
+  etiqueta?: string;
+  onAbrir: () => void;
+}) {
   const [cargada, setCargada] = useState(false);
 
   return (
     <button
       type="button"
       onClick={onAbrir}
-      aria-label="Ver foto en grande"
-      className="block w-full overflow-hidden rounded-xl bg-gradient-to-br from-stone-900 to-rose-950/60 shadow-lg shadow-black/40 ring-1 ring-white/10 transition active:scale-[0.97]"
+      aria-label={etiqueta}
+      className="block w-full overflow-hidden rounded-xl bg-[#EFE4D4] shadow-md shadow-amber-950/10 ring-1 ring-amber-900/12 transition hover:ring-amber-700/35 active:scale-[0.97] touch-manipulation"
       style={{ aspectRatio: `${foto.w} / ${foto.h}` }}
     >
       <img
@@ -22,9 +30,10 @@ export function Miniatura({ foto, onAbrir }: { foto: FotoAlbum; onAbrir: () => v
         loading="lazy"
         decoding="async"
         onLoad={() => setCargada(true)}
-        className={`h-full w-full object-cover transition-opacity duration-700 ${cargada ? "opacity-100" : "opacity-0"}`}
+        className={`h-full w-full object-cover transition-opacity duration-500 ${
+          cargada ? "opacity-100" : "opacity-0"
+        }`}
       />
     </button>
   );
 }
-

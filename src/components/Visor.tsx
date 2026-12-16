@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { FOTOS_PLANAS } from "../data/album";
+import { FOTOS_PLANAS } from "../data/cumpleanos";
 import type { FotoPlana } from "../types";
 import { useAtraparFoco } from "../hooks/useAtraparFoco";
 import { recurso } from "../utils/ruta";
 
-/** Imagen grande del visor: usa la miniatura (ya cargada) como fondo borroso mientras llega la grande. */
+/** Imagen grande del visor: usa la miniatura como base difuminada mientras carga la versión completa. */
 function ImagenVisor({ foto }: { foto: FotoPlana }) {
   const [cargada, setCargada] = useState(false);
   return (
@@ -29,7 +29,7 @@ function ImagenVisor({ foto }: { foto: FotoPlana }) {
   );
 }
 
-/** Visor a pantalla completa: swipe, flechas del teclado, botones y precarga de fotos adyacentes. */
+/** Visor a pantalla completa: swipe, flechas del teclado, botones accesibles y precarga. */
 export function Visor({
   indice,
   onCambiar,
@@ -49,7 +49,6 @@ export function Visor({
   const anterior = () => onCambiar((indice - 1 + total) % total);
   const siguiente = () => onCambiar((indice + 1) % total);
 
-  // Teclado: ← → Esc
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCerrar();
@@ -60,7 +59,6 @@ export function Visor({
     return () => window.removeEventListener("keydown", alPulsar);
   }, [indice, total, onCambiar, onCerrar]);
 
-  // Precarga la foto anterior y la siguiente para que el swipe sea instantáneo
   useEffect(() => {
     [(indice + 1) % total, (indice - 1 + total) % total].forEach((i) => {
       const img = new Image();
@@ -74,7 +72,7 @@ export function Visor({
       role="dialog"
       aria-modal="true"
       aria-label="Visor de fotos"
-      className="animar-cambio-texto fixed inset-0 z-[70] flex flex-col bg-stone-950/95 backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex flex-col bg-[#16110D]/95 text-[#FCF8F2] backdrop-blur-md"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
       onTouchStart={(e) => {
         inicioX.current = e.touches[0].clientX;
@@ -88,27 +86,27 @@ export function Visor({
     >
       {/* Barra superior */}
       <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
-        <span className="text-sm text-stone-400 tabular-nums">
+        <span className="text-sm text-amber-200/80 tabular-nums">
           {indice + 1} / {total}
         </span>
         <button
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar visor"
-          className="flex h-11 w-11 items-center justify-center rounded-full text-stone-200 active:bg-white/10"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-stone-200 transition hover:bg-white/10 active:scale-90 touch-manipulation"
         >
           <X className="h-6 w-6" />
         </button>
       </div>
 
       {/* Imagen + flechas */}
-      <div className="relative mx-auto flex w-full max-w-4xl min-h-0 flex-1 items-center justify-center px-3">
+      <div className="relative mx-auto flex min-h-0 w-full max-w-4xl flex-1 items-center justify-center px-3">
         <ImagenVisor key={foto.id} foto={foto} />
         <button
           type="button"
           onClick={anterior}
           aria-label="Foto anterior"
-          className="absolute top-1/2 left-2 sm:left-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-stone-900/60 text-stone-100 backdrop-blur-sm active:scale-90"
+          className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-stone-100 backdrop-blur-sm transition hover:bg-black/75 active:scale-90 sm:left-4 touch-manipulation"
         >
           <ChevronLeft className="h-6 w-6" />
         </button>
@@ -116,7 +114,7 @@ export function Visor({
           type="button"
           onClick={siguiente}
           aria-label="Foto siguiente"
-          className="absolute top-1/2 right-2 sm:right-4 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-stone-900/60 text-stone-100 backdrop-blur-sm active:scale-90"
+          className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-stone-100 backdrop-blur-sm transition hover:bg-black/75 active:scale-90 sm:right-4 touch-manipulation"
         >
           <ChevronRight className="h-6 w-6" />
         </button>
@@ -124,11 +122,12 @@ export function Visor({
 
       {/* Pie: capítulo, fecha y nota */}
       <div className="mx-auto w-full max-w-xl px-6 py-4 text-center">
-        <p className="text-[0.7rem] sm:text-xs tracking-[0.2em] text-amber-400/90 uppercase">{foto.fecha}</p>
-        <p className="fuente-serif text-lg sm:text-xl text-stone-100">{foto.capitulo}</p>
-        {foto.nota && <p className="fuente-manuscrita mt-1 text-xl sm:text-2xl text-rose-300">{foto.nota}</p>}
+        <p className="text-xs tracking-[0.2em] text-amber-300 uppercase">{foto.fecha}</p>
+        <p className="fuente-serif mt-0.5 text-lg text-[#FCF8F2] sm:text-xl">{foto.capitulo}</p>
+        {foto.nota && (
+          <p className="fuente-manuscrita mt-1 text-xl text-amber-200 sm:text-2xl">{foto.nota}</p>
+        )}
       </div>
     </div>
   );
 }
-

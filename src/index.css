@@ -9,7 +9,8 @@
 }
 
 html {
-  background: #0d0609; /* Terciopelo Burdeos Nocturno */
+  background: #FCF8F2;
+  color: #1F1812;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
@@ -17,13 +18,15 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: #f1f5f9;
+  background: #FCF8F2;
+  color: #1F1812;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-button:focus-visible {
-  outline: 2px solid #fbbf24;
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #C87D20;
   outline-offset: 3px;
 }
 

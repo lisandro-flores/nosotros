@@ -1,21 +1,25 @@
 /**
- * 📦 TIPOS E INTERFACES DE LA APLICACIÓN
+ * 📦 TIPOS E INTERFACES DE LA PROPUESTA DE CUMPLEAÑOS
  */
 
-export type ModoCancion = "CHIPINQUE" | "AFLICCION";
+export type SeccionCumpleanos = "portada" | "mensaje" | "especial" | "recuerdos" | "deseo";
+export type Vista = "celebracion" | "album";
+export type IconoCualidad = "sun" | "smile" | "star" | "compass" | "sparkles";
 
-export interface CancionAmbiental {
-  src: string;
+export interface CualidadEspecial {
+  id: string;
   titulo: string;
-  cita: string;
-  autor: string;
-  segundoInicio: number;
+  descripcion: string;
+  etiqueta: string;
+  icono: IconoCualidad;
+  acento: "miel" | "coral" | "salvia";
+  destacado?: boolean;
 }
 
 export interface Recuerdo {
   src: string;
   fecha: string;
-  titulo?: string;
+  titulo: string;
   pie: string;
 }
 
@@ -37,13 +41,4 @@ export interface FotoPlana extends FotoAlbum {
   capitulo: string;
   fecha: string;
   frase: string;
-}
-
-export type Fase = "bloqueado" | "transicionando" | "abierto";
-export type Vista = "historia" | "album";
-export type CapituloHistoria = "carta" | "recuerdos" | "pregunta";
-
-export interface ProgresoAudio {
-  actual: number;
-  duracion: number;
 }

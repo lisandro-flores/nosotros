@@ -1,38 +1,64 @@
 import { describe, expect, it } from "vitest";
-import { ALBUM, FOTOS_PLANAS, RECUERDOS } from "../data/album";
-import { CANCIONES, PLAYLIST_POR_DEFECTO } from "../data/musica";
-import { CARTA_PARRAFOS, CARTA_SALUDO } from "../data/carta";
-import { MENSAJES_MASCOTA } from "../data/textos";
+import {
+  ALBUM,
+  CARTA_DESPEDIDA,
+  CARTA_PARRAFOS,
+  CARTA_SALUDO,
+  CUALIDADES_ESPECIALES,
+  DESEOS_SORPRESA,
+  FIRMA_AUTOR,
+  FOTOS_PLANAS,
+  FRASES_DESTACADAS,
+  PASTEL_CONFIG,
+  RECUERDOS,
+  SUBTITULO_PORTADA,
+  TEXTO_PIE,
+  TITULO_PORTADA,
+} from "../data/cumpleanos";
 import { recurso } from "../utils/ruta";
 
-describe("Verificación de datos e integridad del proyecto", () => {
+describe("Verificación de datos e integridad de la propuesta de cumpleaños", () => {
   it("La función recurso resuelve rutas relativas con base", () => {
     expect(recurso("foto1.webp")).toBe(`${import.meta.env.BASE_URL}foto1.webp`);
-    expect(recurso("/chipinque.mp3")).toBe(`${import.meta.env.BASE_URL}chipinque.mp3`);
+    expect(recurso("/album/01.webp")).toBe(`${import.meta.env.BASE_URL}album/01.webp`);
   });
 
-  it("Las canciones de la playlist existen y tienen datos válidos", () => {
-    expect(PLAYLIST_POR_DEFECTO.length).toBeGreaterThanOrEqual(2);
-    for (const key of PLAYLIST_POR_DEFECTO) {
-      const cancion = CANCIONES[key];
-      expect(cancion).toBeDefined();
-      expect(cancion.src).toContain(".mp3");
-      expect(cancion.titulo.length).toBeGreaterThan(0);
-      expect(cancion.autor.length).toBeGreaterThan(0);
+  it("La portada y la carta tienen textos válidos y frases destacadas reales", () => {
+    expect(TITULO_PORTADA.length).toBeGreaterThan(5);
+    expect(SUBTITULO_PORTADA.length).toBeGreaterThan(20);
+    expect(CARTA_SALUDO.length).toBeGreaterThan(0);
+    expect(CARTA_PARRAFOS.length).toBeGreaterThanOrEqual(3);
+    expect(FIRMA_AUTOR.length).toBeGreaterThan(0);
+
+    const textoCompletoCarta = CARTA_PARRAFOS.join(" ").toLowerCase();
+    for (const frase of FRASES_DESTACADAS) {
+      expect(textoCompletoCarta).toContain(frase.toLowerCase());
     }
   });
 
-  it("Los recuerdos destacados tienen título, fecha y dedicatoria", () => {
+  it("El Bento incluye al menos 5 cualidades especiales y 5 deseos sorpresa", () => {
+    expect(CUALIDADES_ESPECIALES.length).toBeGreaterThanOrEqual(5);
+    for (const c of CUALIDADES_ESPECIALES) {
+      expect(c.titulo.length).toBeGreaterThan(0);
+      expect(c.descripcion.length).toBeGreaterThan(15);
+    }
+
+    expect(DESEOS_SORPRESA.length).toBeGreaterThanOrEqual(5);
+    for (const d of DESEOS_SORPRESA) {
+      expect(d.length).toBeGreaterThan(15);
+    }
+  });
+
+  it("Los recuerdos destacados y el álbum de 39 fotos tienen integridad completa", () => {
     expect(RECUERDOS.length).toBe(4);
     for (const r of RECUERDOS) {
       expect(r.src).toContain(".webp");
       expect(r.fecha.length).toBeGreaterThan(0);
+      expect(r.titulo.length).toBeGreaterThan(0);
       expect(r.pie.length).toBeGreaterThan(0);
     }
-  });
 
-  it("El álbum contiene 39 fotos distribuidas en capítulos", () => {
-    expect(ALBUM.length).toBeGreaterThan(0);
+    expect(ALBUM.length).toBe(5);
     expect(FOTOS_PLANAS.length).toBe(39);
     for (const f of FOTOS_PLANAS) {
       expect(f.id.length).toBeGreaterThan(0);
@@ -41,18 +67,42 @@ describe("Verificación de datos e integridad del proyecto", () => {
     }
   });
 
-  it("La carta tiene saludo y párrafos bien formados", () => {
-    expect(CARTA_SALUDO.length).toBeGreaterThan(0);
-    expect(CARTA_PARRAFOS.length).toBeGreaterThanOrEqual(3);
-    for (const p of CARTA_PARRAFOS) {
-      expect(p.length).toBeGreaterThan(20);
-    }
-  });
+  it("Regresión anti-romance: ningún texto contiene referencias románticas o corazones", () => {
+    const todoElCopy = [
+      TITULO_PORTADA,
+      SUBTITULO_PORTADA,
+      CARTA_SALUDO,
+      ...CARTA_PARRAFOS,
+      CARTA_DESPEDIDA,
+      ...CUALIDADES_ESPECIALES.flatMap((c) => [c.etiqueta, c.titulo, c.descripcion]),
+      ...DESEOS_SORPRESA,
+      ...RECUERDOS.flatMap((r) => [r.titulo, r.pie]),
+      ...ALBUM.flatMap((a) => [a.titulo, a.frase]),
+      PASTEL_CONFIG.titulo,
+      PASTEL_CONFIG.subtitulo,
+      PASTEL_CONFIG.brindisTitulo,
+      PASTEL_CONFIG.brindisMensaje,
+      TEXTO_PIE,
+    ]
+      .join(" ")
+      .toLowerCase();
 
-  it("Los mensajes de la mascota están definidos para todos los estados", () => {
-    expect(MENSAJES_MASCOTA.saludo.length).toBeGreaterThan(0);
-    expect(MENSAJES_MASCOTA.feliz.length).toBeGreaterThan(0);
-    expect(MENSAJES_MASCOTA.triste.length).toBeGreaterThan(0);
-    expect(MENSAJES_MASCOTA.fiesta.length).toBeGreaterThan(0);
+    const terminosProhibidos = [
+      "te quiero",
+      "mi amor",
+      "novios",
+      "❤️",
+      "💖",
+      "💌",
+      "l & m",
+      "envejecer",
+      "corazón",
+      "enamor",
+      "beso",
+    ];
+
+    for (const termino of terminosProhibidos) {
+      expect(todoElCopy).not.toContain(termino);
+    }
   });
 });
