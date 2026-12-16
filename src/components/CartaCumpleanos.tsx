@@ -87,7 +87,7 @@ export function CartaCumpleanos({
         <BorderBeam size={110} duration={10} colorFrom="#A78BFA" colorTo="#F5C451" />
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-white/[0.04] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
             <Gift className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
             <span>{CARTA_ETIQUETA}</span>
           </div>

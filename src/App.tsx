@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MotionConfig, useReducedMotion } from "motion/react";
-import { Sparkles } from "lucide-react";
 
 import type { Fase, SeccionCumpleanos, Vista } from "./types";
 import {
   DURACION_FADE_OVERLAY_MS,
   DURACION_TRANSICION_MS,
-  ETIQUETA_PORTADA,
   MODO_AUTOMATICO_INICIAL,
   PAUSA_EN_CADA_FOTO_MS,
-  SUBTITULO_PORTADA,
   TEXTO_PIE,
   TIEMPO_LECTURA_FIRMA_MS,
   TITULO_PORTADA,
@@ -64,9 +61,18 @@ export default function App() {
   const reduceMotion = useReducedMotion();
 
   const abierto = fase === "abierto";
+  const modoCineEfectivo = modoAuto && !reduceMotion;
 
-  // Mantiene la pantalla activa mientras corre el recorrido automático
-  useWakeLock(abierto && modoAuto && !recorridoTerminado);
+  // Si el usuario prefiere reducir movimiento, desactiva Modo Cine y muestra la carta completa
+  useEffect(() => {
+    if (!reduceMotion) return;
+    setModoAuto(false);
+    setForzarCartaCompleta(true);
+    setCartaCompleta(true);
+  }, [reduceMotion]);
+
+  // Mantiene la pantalla activa solo en la vista principal mientras corre Modo Cine
+  useWakeLock(abierto && vista === "celebracion" && modoCineEfectivo && !recorridoTerminado);
 
   // Botón/gesto "atrás" del celular: cierra visor o álbum sin salir de la página
   const capasAbiertas = (visor !== null ? 1 : 0) + (vista === "album" ? 1 : 0);
@@ -157,11 +163,10 @@ export default function App() {
     if (
       !abierto ||
       vista !== "celebracion" ||
-      !modoAuto ||
+      !modoCineEfectivo ||
       !cartaCompleta ||
       recorridoTerminado ||
-      visor !== null ||
-      reduceMotion
+      visor !== null
     ) {
       return;
     }
@@ -224,7 +229,21 @@ export default function App() {
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [abierto, vista, modoAuto, cartaCompleta, recorridoTerminado, visor, reduceMotion]);
+  }, [abierto, vista, modoCineEfectivo, cartaCompleta, recorridoTerminado, visor]);
+
+  const limpiarTimeouts = () => {
+    timeoutsRef.current.forEach((t) => window.clearTimeout(t));
+    timeoutsRef.current = [];
+  };
+
+  const abrirRecorridoAhora = () => {
+    limpiarTimeouts();
+    setFase("abierto");
+    window.scrollTo({ top: 0 });
+    timeoutsRef.current.push(
+      window.setTimeout(() => setOverlayMontado(false), DURACION_FADE_OVERLAY_MS),
+    );
+  };
 
   const comenzarRecorrido = () => {
     if (fase !== "bloqueado") return;
@@ -233,17 +252,17 @@ export default function App() {
     tocarDestello(silenciado);
 
     timeoutsRef.current.push(
-      window.setTimeout(() => {
-        setFase("abierto");
-        window.scrollTo({ top: 0 });
-        timeoutsRef.current.push(
-          window.setTimeout(() => setOverlayMontado(false), DURACION_FADE_OVERLAY_MS),
-        );
-      }, DURACION_TRANSICION_MS),
+      window.setTimeout(abrirRecorridoAhora, DURACION_TRANSICION_MS),
     );
   };
 
+  const avanzarDesdePrologo = () => {
+    if (fase !== "transicionando") return;
+    abrirRecorridoAhora();
+  };
+
   const saltarIntro = () => {
+    limpiarTimeouts();
     setFase("abierto");
     setOverlayMontado(false);
     setModoAuto(false);
@@ -255,15 +274,14 @@ export default function App() {
   };
 
   const alternarModoAuto = () => {
-    setModoAuto((actual) => {
-      const nuevo = !actual;
-      if (nuevo) {
-        setRecorridoTerminado(false);
-        setForzarCartaCompleta(true);
-        setCartaCompleta(true);
-      }
-      return nuevo;
-    });
+    if (reduceMotion) return;
+    const nuevo = !modoAuto;
+    setModoAuto(nuevo);
+    if (nuevo) {
+      setRecorridoTerminado(false);
+      setForzarCartaCompleta(true);
+      setCartaCompleta(true);
+    }
   };
 
   const reiniciarRecorrido = () => {
@@ -271,9 +289,10 @@ export default function App() {
     setVista("celebracion");
     paradasFotosRef.current.clear();
     setRecorridoTerminado(false);
-    setCartaCompleta(false);
-    setForzarCartaCompleta(false);
-    setModoAuto(MODO_AUTOMATICO_INICIAL);
+    const usarCine = !reduceMotion && MODO_AUTOMATICO_INICIAL;
+    setModoAuto(usarCine);
+    setCartaCompleta(Boolean(reduceMotion));
+    setForzarCartaCompleta(Boolean(reduceMotion));
     setClaveCarta((k) => k + 1);
     setClavePastel((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -281,6 +300,12 @@ export default function App() {
 
   const cambiarVista = (nuevaVista: Vista) => {
     setVisor(null);
+    setModoAuto(false);
+    if (nuevaVista === "celebracion") {
+      paradasFotosRef.current.clear();
+      setForzarCartaCompleta(true);
+      setCartaCompleta(true);
+    }
     setVista(nuevaVista);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -322,7 +347,8 @@ export default function App() {
           vista={vista}
           seccionActiva={seccionActiva}
           silenciado={silenciado}
-          modoAuto={modoAuto}
+          modoAuto={modoCineEfectivo}
+          reduceMotion={Boolean(reduceMotion)}
           onAlternarSonido={() => setSilenciado((s) => !s)}
           onAlternarModoAuto={alternarModoAuto}
           onCambiarVista={cambiarVista}
@@ -339,24 +365,17 @@ export default function App() {
         >
           {vista === "celebracion" ? (
             <>
-              {/* Cabecera de apertura del recorrido con el único <h1> de la vista */}
-              <header className="mx-auto max-w-2xl pt-2 pb-4 text-center sm:pt-4">
-                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534]/90 px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
-                  <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
-                  <span>{ETIQUETA_PORTADA}</span>
-                </div>
-                <h1 className="fuente-serif text-3xl leading-[1.14] font-bold tracking-tight text-[#F5F2FF] sm:text-4xl md:text-5xl">
+              {/* Cabecera compacta del recorrido con el único <h1> de la vista */}
+              <header className="mx-auto max-w-2xl pt-2 pb-2 text-center">
+                <h1 className="fuente-serif text-2xl leading-tight font-bold tracking-tight text-[#F5F2FF] sm:text-4xl">
                   <AuroraText>{TITULO_PORTADA}</AuroraText>
                 </h1>
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#C4B9DB] sm:text-base">
-                  {SUBTITULO_PORTADA}
-                </p>
               </header>
 
               <CartaCumpleanos
                 key={claveCarta}
                 abierto={abierto}
-                modoAuto={modoAuto}
+                modoAuto={modoCineEfectivo}
                 forzarCompleta={forzarCartaCompleta}
                 onCartaCompleta={manejarCartaCompleta}
               />
@@ -387,6 +406,7 @@ export default function App() {
             fase={fase}
             onComenzar={comenzarRecorrido}
             onSaltarIntro={saltarIntro}
+            onAvanzarPrologo={avanzarDesdePrologo}
           />
         )}
 

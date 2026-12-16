@@ -32,7 +32,7 @@ export function AlbumSeccion({
       </div>
 
       <Aparecer className="mb-12 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
           <Camera className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
           <span>{FOTOS_PLANAS.length} momentos</span>
         </span>

@@ -55,7 +55,7 @@ export function RecuerdosCumpleanos({
   return (
     <section id="seccion-recuerdos" className="py-12 sm:py-16">
       <Aparecer className="mb-12 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
           <Camera className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
           {SECCION_RECUERDOS_ETIQUETA}
         </span>
@@ -91,7 +91,7 @@ export function RecuerdosCumpleanos({
                       {i + 1}
                     </span>
                   </div>
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-300/20 bg-[#150E22]/90 px-3.5 py-1 text-[0.68rem] font-semibold tracking-wider text-[#DDD6FE] uppercase shadow-md backdrop-blur-md">
+                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-300/20 bg-[#150E22]/90 px-3.5 py-1 text-xs font-semibold tracking-wider text-[#DDD6FE] uppercase shadow-md backdrop-blur-md">
                     <Calendar className="h-3 w-3 text-[#F5C451]" aria-hidden />
                     <span>{recuerdo.fecha}</span>
                   </div>

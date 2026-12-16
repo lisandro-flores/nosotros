@@ -89,7 +89,7 @@ export function PastelInteractivo({
         <div className="tarjeta-editorial relative mx-auto max-w-2xl overflow-hidden rounded-3xl p-6 text-center sm:p-10">
           <BorderBeam size={115} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
             <Cake className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
             {PASTEL_CONFIG.etiqueta}
           </span>
@@ -101,8 +101,12 @@ export function PastelInteractivo({
             {PASTEL_CONFIG.subtitulo}
           </p>
 
-          {/* Indicador numérico con tabular-nums */}
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-violet-300/18 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold text-[#DDD6FE] tabular-nums">
+          {/* Indicador numérico con tabular-nums y aria-live */}
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-violet-300/18 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold text-[#DDD6FE] tabular-nums"
+          >
             <Flame className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
             <span>
               {apagadas} / {TOTAL_VELAS} velas apagadas
@@ -211,10 +215,10 @@ export function PastelInteractivo({
 
               {/* Chispas decorativas en piso inferior */}
               <circle cx="84" cy="116" r="3" fill="#FDE68A" />
-              <circle cx="122" cy="112" r="2.8" fill="#34D399" />
+              <circle cx="122" cy="112" r="2.8" fill="#C4B5FD" />
               <circle cx="160" cy="119" r="3" fill="#DDD6FE" />
               <circle cx="198" cy="112" r="2.8" fill="#F5C451" />
-              <circle cx="236" cy="117" r="3" fill="#34D399" />
+              <circle cx="236" cy="117" r="3" fill="#C4B5FD" />
 
               {/* Piso superior amatista satinado */}
               <rect
@@ -236,9 +240,9 @@ export function PastelInteractivo({
 
               {/* Chispas decorativas en piso superior */}
               <circle cx="110" cy="59" r="2.6" fill="#DDD6FE" />
-              <circle cx="144" cy="61" r="2.6" fill="#34D399" />
+              <circle cx="144" cy="61" r="2.6" fill="#F5C451" />
               <circle cx="178" cy="58" r="2.6" fill="#FDE68A" />
-              <circle cx="212" cy="61" r="2.6" fill="#DDD6FE" />
+              <circle cx="212" cy="61" r="2.6" fill="#C4B5FD" />
             </svg>
           </div>
 

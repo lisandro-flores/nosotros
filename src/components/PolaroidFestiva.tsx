@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type React from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { Calendar, Camera } from "lucide-react";
+import { Camera } from "lucide-react";
 import type { Recuerdo } from "../types";
 import { Aparecer } from "./Aparecer";
 
@@ -108,10 +108,6 @@ export function PolaroidFestiva({
           </div>
 
           <figcaption className="mt-4 px-1 text-center">
-            <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-violet-300/18 bg-[#23183A] px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider text-[#DDD6FE] uppercase">
-              <Calendar className="h-3 w-3 text-[#F5C451]" aria-hidden />
-              <span>{recuerdo.fecha}</span>
-            </div>
             <h3 className="fuente-serif text-lg font-bold text-[#F5F2FF]">{recuerdo.titulo}</h3>
             <p className="mt-1 text-sm leading-relaxed text-[#C4B9DB]">{recuerdo.pie}</p>
           </figcaption>

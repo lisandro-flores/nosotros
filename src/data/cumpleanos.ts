@@ -24,7 +24,7 @@ export const TEXTO_PROLOGO_TRANSICION =
 
 // Calibración de tiempos del recorrido (Modo Cine y carta progresiva)
 export const MODO_AUTOMATICO_INICIAL = true;
-export const DURACION_TRANSICION_MS = 2200;
+export const DURACION_TRANSICION_MS = 4000;
 export const DURACION_FADE_OVERLAY_MS = 900;
 export const TIEMPO_POR_PARRAFO_MS = 6500;
 export const TIEMPO_LECTURA_FIRMA_MS = 2800;

@@ -36,8 +36,8 @@ const ESTILOS_ACENTO: Record<
     iconoBox: "border border-violet-300/28 bg-[#8B5CF6]/18 text-[#C4B5FD]",
   },
   salvia: {
-    badge: "border-emerald-400/25 bg-[#34D399]/14 text-[#6EE7B7]",
-    iconoBox: "border border-emerald-400/25 bg-[#34D399]/14 text-[#34D399]",
+    badge: "border-indigo-300/25 bg-indigo-400/15 text-[#E0E7FF]",
+    iconoBox: "border border-indigo-300/25 bg-indigo-400/15 text-[#C7D2FE]",
   },
 };
 
@@ -61,7 +61,7 @@ export function BentoEspecial({
   return (
     <section id="seccion-especial" className="py-12 sm:py-16">
       <Aparecer className="mb-9 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
           <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
           {SECCION_ESPECIAL_ETIQUETA}
         </span>
@@ -102,7 +102,7 @@ export function BentoEspecial({
                         <Icono className="h-5 w-5" aria-hidden />
                       </span>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider uppercase ${estilos.badge}`}
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase ${estilos.badge}`}
                       >
                         {item.etiqueta}
                       </span>
@@ -128,7 +128,7 @@ export function BentoEspecial({
             <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3 py-1 text-[0.7rem] font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3 py-1 text-xs font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase">
                     <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
                     {DESEO_TARJETA_TITULO}
                   </span>

@@ -23,10 +23,12 @@ export function OverlayCumpleanos({
   fase,
   onComenzar,
   onSaltarIntro,
+  onAvanzarPrologo,
 }: {
   fase: Fase;
   onComenzar: () => void;
   onSaltarIntro: () => void;
+  onAvanzarPrologo?: () => void;
 }) {
   const abierto = fase === "abierto";
 
@@ -85,16 +87,31 @@ export function OverlayCumpleanos({
         </div>
       </div>
 
-      {/* Fase 2: susurro breve en penumbra */}
+      {/* Fase 2: susurro en penumbra (omitible al tocar) */}
       <div
         aria-live="polite"
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center px-8 sm:px-12 transition-opacity duration-700 ease-in-out ${
-          fase === "transicionando" ? "opacity-100 delay-200" : "opacity-0"
+        className={`absolute inset-0 flex flex-col items-center justify-center gap-7 px-8 sm:px-12 transition-opacity duration-700 ease-in-out ${
+          fase === "transicionando"
+            ? "pointer-events-auto opacity-100 delay-200"
+            : "pointer-events-none opacity-0"
         }`}
+        onClick={fase === "transicionando" ? onAvanzarPrologo : undefined}
       >
         <p className="fuente-serif max-w-md text-2xl leading-relaxed text-[#DDD6FE] italic sm:max-w-xl sm:text-3xl md:text-4xl">
           “{TEXTO_PROLOGO_TRANSICION}”
         </p>
+        {onAvanzarPrologo && fase === "transicionando" && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onAvanzarPrologo();
+            }}
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-violet-300/25 bg-[#150E22]/80 px-5 py-2 text-xs font-medium text-[#C4B9DB] backdrop-blur-md transition hover:border-violet-300/50 hover:text-[#F5F2FF] active:scale-95 touch-manipulation"
+          >
+            Toca para continuar
+          </button>
+        )}
       </div>
     </div>
   );

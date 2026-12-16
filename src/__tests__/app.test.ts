@@ -49,7 +49,7 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
   });
 
   it("Los tiempos calibrados del recorrido cinematográfico son positivos", () => {
-    expect(DURACION_TRANSICION_MS).toBeGreaterThan(0);
+    expect(DURACION_TRANSICION_MS).toBeGreaterThanOrEqual(3500);
     expect(DURACION_FADE_OVERLAY_MS).toBeGreaterThan(0);
     expect(TIEMPO_POR_PARRAFO_MS).toBeGreaterThan(0);
     expect(TIEMPO_LECTURA_FIRMA_MS).toBeGreaterThan(0);

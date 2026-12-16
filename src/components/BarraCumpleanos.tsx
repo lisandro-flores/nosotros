@@ -21,6 +21,7 @@ export function BarraCumpleanos({
   seccionActiva,
   silenciado,
   modoAuto,
+  reduceMotion = false,
   onAlternarSonido,
   onAlternarModoAuto,
   onCambiarVista,
@@ -32,6 +33,7 @@ export function BarraCumpleanos({
   seccionActiva: SeccionCumpleanos;
   silenciado: boolean;
   modoAuto: boolean;
+  reduceMotion?: boolean;
   onAlternarSonido: () => void;
   onAlternarModoAuto: () => void;
   onCambiarVista: (vista: Vista) => void;
@@ -91,7 +93,7 @@ export function BarraCumpleanos({
                     key={cap.id}
                     type="button"
                     onClick={() => onIrASeccion(cap.id)}
-                    className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-medium transition touch-manipulation ${
+                    className={`min-h-11 rounded-full px-3.5 py-2 text-xs font-medium transition touch-manipulation ${
                       activo
                         ? "bg-[#8B5CF6] text-[#F5F2FF] font-semibold shadow-sm shadow-violet-950/50"
                         : "text-[#C4B9DB] hover:bg-white/[0.06] hover:text-[#F5F2FF]"
@@ -122,23 +124,30 @@ export function BarraCumpleanos({
                 <button
                   type="button"
                   onClick={onAlternarModoAuto}
-                  aria-pressed={modoAuto}
+                  disabled={Boolean(reduceMotion)}
+                  aria-pressed={modoAuto && !reduceMotion}
                   title={
-                    modoAuto
-                      ? "Modo Cine activo: avance automático (toca para modo manual)"
-                      : "Modo manual activo (toca para activar Modo Cine)"
+                    reduceMotion
+                      ? "Modo Cine desactivado porque tienes Reducir movimiento activo"
+                      : modoAuto
+                        ? "Modo Cine activo: avance automático (toca para modo manual)"
+                        : "Modo manual activo (toca para activar Modo Cine)"
                   }
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-sm transition active:scale-95 touch-manipulation ${
-                    modoAuto
-                      ? "border-violet-300/45 bg-violet-900/55 text-[#DDD6FE] hover:bg-violet-900/75"
-                      : "border-violet-300/20 bg-[#150E22]/90 text-[#C4B9DB] hover:border-violet-300/45 hover:text-[#F5F2FF]"
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium shadow-sm transition touch-manipulation ${
+                    reduceMotion
+                      ? "cursor-not-allowed border-violet-300/15 bg-[#150E22]/60 text-[#A79AC2] opacity-60"
+                      : modoAuto
+                        ? "border-violet-300/45 bg-violet-900/55 text-[#DDD6FE] hover:bg-violet-900/75 active:scale-95"
+                        : "border-violet-300/20 bg-[#150E22]/90 text-[#C4B9DB] hover:border-violet-300/45 hover:text-[#F5F2FF] active:scale-95"
                   }`}
                 >
                   <Film
-                    className={`h-3.5 w-3.5 ${modoAuto ? "text-[#F5C451]" : "text-[#A79AC2]"}`}
+                    className={`h-3.5 w-3.5 ${
+                      modoAuto && !reduceMotion ? "text-[#F5C451]" : "text-[#A79AC2]"
+                    }`}
                     aria-hidden
                   />
-                  <span>{modoAuto ? "Cine" : "Manual"}</span>
+                  <span>{modoAuto && !reduceMotion ? "Cine" : "Manual"}</span>
                 </button>
               </>
             )}
