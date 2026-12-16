@@ -108,7 +108,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#1F1812] antialiased">
+      <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#F6F2EA] antialiased">
         <DestellosDeFondo count={16} />
 
         <BarraCumpleanos
@@ -145,7 +145,7 @@ export default function App() {
             <AlbumSeccion onAbrir={setVisor} onVolver={() => cambiarVista("celebracion")} />
           )}
 
-          <footer className="mt-8 border-t border-amber-900/10 pt-6 text-center text-xs text-[#5C4D41]">
+          <footer className="mt-8 border-t border-amber-200/12 pt-6 text-center text-xs text-[#A8A29E]">
             {TEXTO_PIE}
           </footer>
         </main>

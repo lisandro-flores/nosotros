@@ -1,6 +1,5 @@
 import { useRef, type ReactNode } from "react";
 import {
-  AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
@@ -33,13 +32,13 @@ export function BlurFade({
   children,
   className,
   variant,
-  duration = 0.45,
+  duration = 0.22,
   delay = 0,
-  offset = 8,
+  offset = 6,
   direction = "up",
   inView = false,
-  inViewMargin = "-24px",
-  blur = "6px",
+  inViewMargin = "0px",
+  blur = "2px",
   ...props
 }: BlurFadeProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -49,6 +48,7 @@ export function BlurFade({
 
   const axis = direction === "left" || direction === "right" ? "x" : "y";
   const initialOffset = direction === "right" || direction === "down" ? -offset : offset;
+  const useBlur = !reduceMotion && blur !== "0px" && blur !== "0";
 
   const defaultVariants: Variants = reduceMotion
     ? {
@@ -59,12 +59,12 @@ export function BlurFade({
         hidden: {
           [axis]: initialOffset,
           opacity: 0,
-          filter: `blur(${blur})`,
+          ...(useBlur ? { filter: `blur(${blur})` } : {}),
         },
         visible: {
           [axis]: 0,
           opacity: 1,
-          filter: "blur(0px)",
+          ...(useBlur ? { filter: "blur(0px)" } : {}),
         },
       };
 
@@ -72,30 +72,27 @@ export function BlurFade({
   const hiddenFilter = getFilter(combinedVariants.hidden);
   const visibleFilter = getFilter(combinedVariants.visible);
   const shouldTransitionFilter =
-    !reduceMotion && hiddenFilter != null && visibleFilter != null && hiddenFilter !== visibleFilter;
+    useBlur && hiddenFilter != null && visibleFilter != null && hiddenFilter !== visibleFilter;
 
   const effectiveDuration = reduceMotion ? 0.15 : duration;
-  const effectiveDelay = reduceMotion ? 0 : 0.04 + delay;
+  const effectiveDelay = reduceMotion ? 0 : delay;
 
   return (
-    <AnimatePresence>
-      <motion.div
-        ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        exit="hidden"
-        variants={combinedVariants}
-        transition={{
-          delay: effectiveDelay,
-          duration: effectiveDuration,
-          ease: [0.16, 1, 0.3, 1],
-          ...(shouldTransitionFilter ? { filter: { duration: effectiveDuration } } : {}),
-        }}
-        className={className}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={combinedVariants}
+      transition={{
+        delay: effectiveDelay,
+        duration: effectiveDuration,
+        ease: [0.16, 1, 0.3, 1],
+        ...(shouldTransitionFilter ? { filter: { duration: effectiveDuration } } : {}),
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
   );
 }

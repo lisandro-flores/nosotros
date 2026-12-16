@@ -37,26 +37,26 @@ export function PortadaCumpleanos({
       className="flex min-h-[min(78dvh,640px)] flex-col items-center justify-center pt-8 pb-8 text-center sm:pt-12 sm:pb-10"
     >
       <div className="w-full max-w-2xl">
-        <BlurFade delay={0} direction="down" offset={10}>
+        <BlurFade delay={0} direction="down" offset={6} blur="0px">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-white/[0.04] px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#FDE68A] uppercase backdrop-blur-md">
             <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
             <span>{ETIQUETA_PORTADA}</span>
           </div>
         </BlurFade>
 
-        <BlurFade delay={0.08} direction="up" offset={12}>
+        <BlurFade delay={0.04} direction="up" offset={8} blur="0px">
           <h1 className="fuente-serif text-4xl leading-[1.12] font-bold tracking-tight text-[#F6F2EA] sm:text-5xl md:text-6xl">
             <AuroraText>{TITULO_PORTADA}</AuroraText>
           </h1>
         </BlurFade>
 
-        <BlurFade delay={0.16} direction="up" offset={12}>
+        <BlurFade delay={0.08} direction="up" offset={8} blur="0px">
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[#B4B0A8] sm:text-lg">
             {SUBTITULO_PORTADA}
           </p>
         </BlurFade>
 
-        <BlurFade delay={0.24} direction="up" offset={12}>
+        <BlurFade delay={0.12} direction="up" offset={8} blur="0px">
           <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <ShimmerButton onClick={onAbrirFelicitacion}>
               <span>{TEXTO_BOTON_ABRIR}</span>
@@ -74,7 +74,7 @@ export function PortadaCumpleanos({
           </div>
         </BlurFade>
 
-        <BlurFade delay={0.32} direction="up" offset={14}>
+        <BlurFade delay={0.16} direction="up" offset={10} blur="0px">
           <div className="tarjeta-editorial relative mx-auto mt-10 grid max-w-xl grid-cols-3 gap-2 overflow-hidden rounded-2xl p-2 sm:p-3">
             <BorderBeam size={90} duration={8} colorFrom="#F5C451" colorTo="#FDE68A" />
             {ATAJOS.map((item) => (

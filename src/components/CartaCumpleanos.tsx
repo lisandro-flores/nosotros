@@ -35,7 +35,7 @@ function renderizarConDestacado(texto: string): ReactNode {
 export function CartaCumpleanos() {
   return (
     <section id="seccion-mensaje" className="py-10 sm:py-14">
-      <BlurFade inView direction="up" offset={14}>
+      <BlurFade inView direction="up" offset={10} blur="0px" duration={0.24}>
         <article className="tarjeta-editorial relative mx-auto max-w-2xl overflow-hidden rounded-3xl p-6 transition hover:border-amber-300/35 sm:p-9 md:p-11">
           <BorderBeam size={110} duration={10} colorFrom="#F5C451" colorTo="#F59E0B" />
 
@@ -50,20 +50,16 @@ export function CartaCumpleanos() {
 
           <div className="fuente-serif mt-6 space-y-5 text-[1.05rem] leading-[1.78] text-[#F6F2EA]/92 sm:text-lg">
             {CARTA_PARRAFOS.map((parrafo, idx) => (
-              <BlurFade key={idx} inView delay={idx * 0.08} direction="up" offset={8}>
-                <p>{renderizarConDestacado(parrafo)}</p>
-              </BlurFade>
+              <p key={idx}>{renderizarConDestacado(parrafo)}</p>
             ))}
           </div>
 
-          <BlurFade inView delay={0.24} direction="up" offset={8}>
-            <div className="mt-8 border-t border-amber-200/15 pt-5 text-right">
-              <p className="fuente-serif text-sm text-[#B4B0A8] italic">{CARTA_DESPEDIDA}</p>
-              <p className="fuente-manuscrita mt-1 text-4xl text-[#F5C451] sm:text-5xl">
-                {FIRMA_AUTOR}
-              </p>
-            </div>
-          </BlurFade>
+          <div className="mt-8 border-t border-amber-200/15 pt-5 text-right">
+            <p className="fuente-serif text-sm text-[#B4B0A8] italic">{CARTA_DESPEDIDA}</p>
+            <p className="fuente-manuscrita mt-1 text-4xl text-[#F5C451] sm:text-5xl">
+              {FIRMA_AUTOR}
+            </p>
+          </div>
         </article>
       </BlurFade>
     </section>
