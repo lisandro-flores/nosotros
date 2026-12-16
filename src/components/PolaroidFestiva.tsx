@@ -62,6 +62,8 @@ export function PolaroidFestiva({
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
           onPointerCancel={handlePointerLeave}
+          whileHover={reduceMotion ? undefined : { scale: 1.015 }}
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
           style={
             reduceMotion
               ? { transform: `rotate(${rotacionBase}deg)` }
@@ -72,7 +74,7 @@ export function PolaroidFestiva({
                   transformStyle: "preserve-3d",
                 }
           }
-          className="relative mx-auto w-full select-none rounded-2xl border border-amber-900/12 bg-white p-3.5 pb-5 shadow-xl shadow-amber-950/10 transition-shadow duration-300 hover:shadow-2xl hover:shadow-amber-950/15"
+          className="relative mx-auto w-full select-none rounded-2xl border border-amber-200/18 bg-[#141824] p-3.5 pb-5 shadow-2xl shadow-black/60 transition-colors duration-300 hover:border-amber-300/40"
         >
           {!reduceMotion && (
             <motion.div
@@ -81,17 +83,17 @@ export function PolaroidFestiva({
               style={{ opacity: sheenOpacity }}
             >
               <motion.div
-                className="absolute h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.45)_0%,rgba(245,158,11,0.12)_38%,transparent_70%)]"
+                className="absolute h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(circle_at_center,rgba(245,196,81,0.34)_0%,rgba(253,230,138,0.14)_38%,transparent_70%)]"
                 style={{ left: sheenLeft, top: sheenTop }}
               />
             </motion.div>
           )}
 
-          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#F4ECE0] ring-1 ring-amber-900/10">
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl bg-[#0D1017] ring-1 ring-amber-200/12">
             {error ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-[#5C4D41]">
-                <Camera className="h-8 w-8 text-[#9A5B13]" aria-hidden />
-                <span className="text-sm font-medium">Foto no disponible</span>
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-[#B4B0A8]">
+                <Camera className="h-8 w-8 text-[#F5C451]" aria-hidden />
+                <span className="text-sm font-medium text-[#F6F2EA]">Foto no disponible</span>
                 <code className="text-xs opacity-75">{recuerdo.src}</code>
               </div>
             ) : (
@@ -106,12 +108,12 @@ export function PolaroidFestiva({
           </div>
 
           <figcaption className="mt-4 px-1 text-center">
-            <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-amber-100/70 px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider text-[#8A4B08] uppercase">
-              <Calendar className="h-3 w-3" aria-hidden />
+            <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-amber-200/15 bg-[#1C2130] px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider text-[#FDE68A] uppercase">
+              <Calendar className="h-3 w-3 text-[#F5C451]" aria-hidden />
               <span>{recuerdo.fecha}</span>
             </div>
-            <h3 className="fuente-serif text-lg font-bold text-[#1F1812]">{recuerdo.titulo}</h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#5C4D41]">{recuerdo.pie}</p>
+            <h3 className="fuente-serif text-lg font-bold text-[#F6F2EA]">{recuerdo.titulo}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-[#B4B0A8]">{recuerdo.pie}</p>
           </figcaption>
         </motion.figure>
       </div>
