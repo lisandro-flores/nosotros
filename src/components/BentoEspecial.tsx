@@ -12,6 +12,7 @@ import {
 } from "../data/cumpleanos";
 import type { CualidadEspecial, IconoCualidad } from "../types";
 import { Aparecer } from "./Aparecer";
+import { MagicCard } from "./ui/MagicCard";
 
 const ICONOS: Record<IconoCualidad, typeof Sun> = {
   sun: Sun,
@@ -26,21 +27,21 @@ const ESTILOS_ACENTO: Record<
   { badge: string; iconoBox: string }
 > = {
   miel: {
-    badge: "bg-amber-100/80 text-[#8A4B08] border-amber-700/15",
-    iconoBox: "bg-amber-100 text-[#9A5B13]",
+    badge: "border-amber-300/25 bg-[#F5C451]/12 text-[#FDE68A]",
+    iconoBox: "border border-amber-300/20 bg-[#F5C451]/15 text-[#F5C451]",
   },
   coral: {
-    badge: "bg-orange-100/80 text-[#9F3D20] border-orange-700/15",
-    iconoBox: "bg-orange-100 text-[#C24A27]",
+    badge: "border-amber-500/25 bg-[#F59E0B]/12 text-[#FDE68A]",
+    iconoBox: "border border-amber-500/20 bg-[#F59E0B]/15 text-[#F59E0B]",
   },
   salvia: {
-    badge: "bg-emerald-100/70 text-[#2E5E4E] border-emerald-800/15",
-    iconoBox: "bg-emerald-100/80 text-[#356857]",
+    badge: "border-emerald-400/25 bg-[#34D399]/12 text-[#6EE7B7]",
+    iconoBox: "border border-emerald-400/20 bg-[#34D399]/15 text-[#34D399]",
   },
 };
 
 /**
- * ✨ ACTO 3 — BENTO GRID DE LO QUE TE HACE ESPECIAL + DESEO SORPRESA INTERACTIVO
+ * ✨ ACTO 3 — BENTO GRID NOCTURNO DE LO QUE TE HACE ESPECIAL + DESEO SORPRESA INTERACTIVO
  */
 export function BentoEspecial({
   onNuevoDeseo,
@@ -59,14 +60,14 @@ export function BentoEspecial({
   return (
     <section id="seccion-especial" className="py-12 sm:py-16">
       <Aparecer className="mb-9 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-700/20 bg-amber-100/65 px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#8A4B08] uppercase">
-          <Sparkles className="h-3.5 w-3.5 text-[#D95D39]" aria-hidden />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/20 bg-[#171B26] px-3.5 py-1 text-[0.72rem] font-semibold tracking-[0.18em] text-[#FDE68A] uppercase">
+          <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
           {SECCION_ESPECIAL_ETIQUETA}
         </span>
-        <h2 className="fuente-serif mt-3 text-3xl font-bold text-[#1F1812] sm:text-4xl">
+        <h2 className="fuente-serif mt-3 text-3xl font-bold text-[#F6F2EA] sm:text-4xl">
           {SECCION_ESPECIAL_TITULO}
         </h2>
-        <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-[#5C4D41] sm:text-base">
+        <p className="mx-auto mt-2.5 max-w-xl text-sm leading-relaxed text-[#B4B0A8] sm:text-base">
           {SECCION_ESPECIAL_SUBTITULO}
         </p>
       </Aparecer>
@@ -84,50 +85,52 @@ export function BentoEspecial({
               delay={idx * 60}
               className={`min-w-0 ${esPrimeraDestacada ? "sm:col-span-2 lg:col-span-2" : ""}`}
             >
-              <article
-                className={`flex h-full min-w-0 flex-col justify-between rounded-2xl p-6 transition hover:-translate-y-0.5 ${
+              <MagicCard
+                className={`h-full min-w-0 bg-[#11141D]/88 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5 ${
                   esSegundaDestacada
-                    ? "border border-amber-700/25 bg-gradient-to-br from-[#FBF2E3] to-white shadow-md shadow-amber-950/5"
-                    : "tarjeta-editorial"
+                    ? "border-amber-300/25 shadow-lg shadow-black/30"
+                    : "shadow-md shadow-black/25"
                 }`}
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${estilos.iconoBox}`}
-                    >
-                      <Icono className="h-5 w-5" aria-hidden />
-                    </span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider uppercase ${estilos.badge}`}
-                    >
-                      {item.etiqueta}
-                    </span>
-                  </div>
+                <article className="flex h-full min-w-0 flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${estilos.iconoBox}`}
+                      >
+                        <Icono className="h-5 w-5" aria-hidden />
+                      </span>
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-wider uppercase ${estilos.badge}`}
+                      >
+                        {item.etiqueta}
+                      </span>
+                    </div>
 
-                  <h3 className="fuente-serif mt-4 text-xl font-bold text-[#1F1812]">
-                    {item.titulo}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5C4D41] sm:text-[0.95rem]">
-                    {item.descripcion}
-                  </p>
-                </div>
-              </article>
+                    <h3 className="fuente-serif mt-4 text-xl font-bold text-[#F6F2EA]">
+                      {item.titulo}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#B4B0A8] sm:text-[0.95rem]">
+                      {item.descripcion}
+                    </p>
+                  </div>
+                </article>
+              </MagicCard>
             </Aparecer>
           );
         })}
 
         {/* 6ª tarjeta interactiva: Deseo sorpresa (ocupa la fila completa en sm y lg sin huecos) */}
         <Aparecer delay={300} className="min-w-0 sm:col-span-2 lg:col-span-3">
-          <div className="relative overflow-hidden rounded-2xl border border-amber-800/20 bg-gradient-to-br from-[#1F1812] via-[#2B2017] to-[#3A281A] p-6 text-[#FCF8F2] shadow-xl shadow-amber-950/15 sm:p-7">
+          <div className="relative overflow-hidden rounded-2xl border border-amber-300/25 bg-gradient-to-br from-[#161B26] via-[#121620] to-[#1A1610] p-6 text-[#F6F2EA] shadow-xl shadow-black/40 backdrop-blur-xl sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/18 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.16em] text-amber-200 uppercase">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" aria-hidden />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/20 bg-[#171B26] px-3 py-1 text-[0.7rem] font-semibold tracking-[0.16em] text-[#FDE68A] uppercase">
+                    <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
                     {DESEO_TARJETA_TITULO}
                   </span>
-                  <span className="text-xs text-amber-200/80 tabular-nums">
+                  <span className="text-xs text-[#A8A29E] tabular-nums">
                     {indiceDeseo + 1} / {totalDeseos}
                   </span>
                 </div>
@@ -139,8 +142,11 @@ export function BentoEspecial({
                       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{ duration: reduceMotion ? 0.15 : 0.25, ease: "easeOut" }}
-                      className="fuente-serif text-lg leading-relaxed text-amber-50 sm:text-xl"
+                      transition={{
+                        duration: reduceMotion ? 0.15 : 0.25,
+                        ease: "easeOut",
+                      }}
+                      className="fuente-serif text-lg leading-relaxed text-[#F6F2EA] sm:text-xl"
                     >
                       “{DESEOS_SORPRESA[indiceDeseo]}”
                     </motion.p>
@@ -151,7 +157,7 @@ export function BentoEspecial({
               <button
                 type="button"
                 onClick={rotarDeseo}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-xs sm:text-sm font-semibold text-[#1F1812] shadow-md transition hover:bg-amber-300 active:scale-95 touch-manipulation"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F5C451] px-5 py-2.5 text-xs font-semibold text-[#090B10] shadow-md shadow-black/30 transition hover:bg-[#FDE68A] active:scale-95 touch-manipulation sm:text-sm"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden />
                 <span>{DESEO_TARJETA_BOTON}</span>
