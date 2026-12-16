@@ -9,8 +9,9 @@
 }
 
 html {
-  background: #FCF8F2;
-  color: #1F1812;
+  background: #090B10;
+  color: #F6F2EA;
+  color-scheme: dark;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
 }
@@ -18,15 +19,15 @@ html {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: #FCF8F2;
-  color: #1F1812;
+  background: #090B10;
+  color: #F6F2EA;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #C87D20;
+  outline: 2px solid #F5C451;
   outline-offset: 3px;
 }
 

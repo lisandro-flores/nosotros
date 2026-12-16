@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import type { CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import { Sparkles, Star } from "lucide-react";
 
 interface DestelloItem {
@@ -18,32 +17,31 @@ interface DestelloItem {
 }
 
 const COLORES_DESTELLO = [
-  "text-amber-500",
-  "text-[#D95D39]",
-  "text-[#4B7F6E]",
-  "text-amber-600",
+  "text-[#F5C451]",
+  "text-[#FDE68A]",
+  "text-[#34D399]",
+  "text-[#94A3B8]",
 ];
 
 /**
- * ✨ DESTELLOS AMBIENTALES SUTILES PARA FONDO CLARO EDITORIAL
- * Estrellas y chispas geométricas sin corazones, con valores estables por sesión.
+ * ✨ DESTELLOS ESTELARES Y HALOS AMBIENTALES PARA FONDO OBSIDIANA
+ * Estrellas y chispas geométricas sin corazones, con distribución determinista por sesión.
  */
 export function DestellosDeFondo({ count = 16 }: { count?: number }) {
   const destellos = useMemo<DestelloItem[]>(
     () =>
       Array.from({ length: count }, (_, i) => {
-        // Distribución determinista suave para evitar saltos entre renders
         const semillaA = ((i * 37 + 13) % 94) + 3;
         const semillaB = ((i * 53 + 19) % 88) + 6;
         return {
           id: i,
           left: semillaA,
           top: semillaB,
-          size: 10 + (i % 4) * 4,
-          duracion: 6 + (i % 5) * 1.8,
+          size: 9 + (i % 4) * 3.5,
+          duracion: 6.5 + (i % 5) * 1.8,
           retraso: -(i % 6) * 1.4,
-          opacidadMin: i % 2 === 0 ? 0.14 : 0.1,
-          opacidadMax: i % 2 === 0 ? 0.34 : 0.24,
+          opacidadMin: i % 2 === 0 ? 0.16 : 0.1,
+          opacidadMax: i % 2 === 0 ? 0.48 : 0.34,
           color: COLORES_DESTELLO[i % COLORES_DESTELLO.length],
           rotInicial: (i % 3) * 12 - 12,
           rotFinal: (i % 3) * 16 + 10,
@@ -55,6 +53,27 @@ export function DestellosDeFondo({ count = 16 }: { count?: number }) {
 
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none">
+      {/* Halos y rayos ambientales sutiles sobre obsidiana */}
+      <div
+        className="absolute -top-32 left-1/2 h-[420px] w-[min(92vw,760px)] -translate-x-1/2 rounded-full blur-3xl"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(245, 196, 81, 0.11) 0%, rgba(17, 24, 39, 0.35) 50%, transparent 75%)",
+        }}
+      />
+      <div
+        className="absolute top-[42%] -left-24 h-72 w-72 rounded-full blur-3xl"
+        style={{
+          background: "radial-gradient(circle, rgba(52, 211, 153, 0.06) 0%, transparent 70%)",
+        }}
+      />
+      <div
+        className="absolute right-[-6rem] bottom-[12%] h-80 w-80 rounded-full blur-3xl"
+        style={{
+          background: "radial-gradient(circle, rgba(245, 196, 81, 0.07) 0%, transparent 72%)",
+        }}
+      />
+
       {destellos.map((d) => (
         <span
           key={d.id}
@@ -69,13 +88,14 @@ export function DestellosDeFondo({ count = 16 }: { count?: number }) {
               "--opacidad-max": d.opacidadMax,
               "--rot-inicial": `${d.rotInicial}deg`,
               "--rot-final": `${d.rotFinal}deg`,
+              filter: "drop-shadow(0 0 6px rgba(245, 196, 81, 0.25))",
             } as CSSProperties
           }
         >
           {d.esEstrella ? (
             <Star style={{ width: d.size, height: d.size }} fill="currentColor" strokeWidth={0} />
           ) : (
-            <Sparkles style={{ width: d.size, height: d.size }} strokeWidth={1.8} />
+            <Sparkles style={{ width: d.size, height: d.size }} strokeWidth={1.7} />
           )}
         </span>
       ))}
