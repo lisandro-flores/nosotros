@@ -181,7 +181,72 @@
   .animate-shimmer-slide,
   .animate-spin-around,
   .flama-vela,
-  .humo-vela {
+  .humo-vela,
+  .animate-meteor,
+  .animate-marquee,
+  .animate-marquee-vertical,
+  .animate-shine {
     animation: none !important;
   }
+}
+
+/* Primitivas MagicUI MCP: estrellas fugaces, cinta infinita y borde giratorio */
+@keyframes meteor {
+  0% {
+    transform: rotate(var(--angle, 45deg)) translateX(0);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--angle, 45deg)) translateX(-500px);
+    opacity: 0;
+  }
+}
+
+.animate-meteor {
+  animation: meteor 4s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee var(--duration, 40s) linear infinite;
+}
+
+@keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical var(--duration, 40s) linear infinite;
+}
+
+@property --shine-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes shine {
+  to {
+    --shine-angle: 360deg;
+  }
+}
+
+.animate-shine {
+  animation: shine var(--duration, 14s) linear infinite;
 }
