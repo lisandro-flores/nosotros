@@ -1,0 +1,219 @@
+/* Soft Liquid Glass — paleta Amatista Nocturna.
+   none / low / high. Capas compatibles con Tailwind CSS v4 (theme, base, components, utilities). */
+
+@layer base {
+  /* Bloque 1 — Tokens */
+  :root {
+    --radius-surface: 1rem;
+    --radius-control: 0.75rem;
+    --radius-compact: 0.5rem;
+    --radius-surface-padding: 0.25rem;
+
+    /* low / none / degradaciones: superficie sólida Amatista Nocturna */
+    --surface-bg: #150e22;
+    --surface-border: rgba(196, 181, 253, 0.22);
+    --surface-shadow: 0 1px 2px rgb(5 2 14 / 0.36);
+
+    /* high: Soft Liquid Glass oscuro (piso >= 0.84) */
+    --liquid-bg: rgba(21, 14, 34, 0.86);
+    --liquid-border: rgb(255 255 255 / 0.12);
+    --liquid-highlight: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    --liquid-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.55);
+    --liquid-blur: 16px;
+    --liquid-saturate: 160%;
+  }
+
+  /* Bloque 2 — Cierre de brechas G1, G2, G6, G7 y móvil */
+
+  /* none: cero movimiento (animaciones, transiciones y scroll) */
+  [data-animation-level='none'] * {
+    animation-name: none !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html[data-animation-level='none'] {
+    scroll-behavior: auto !important;
+  }
+
+  /* G1 + G2: ningún blur en none ni low (incluidas utilidades backdrop-blur-* de Tailwind) */
+  [data-animation-level='none'] .surface-glass,
+  [data-animation-level='none'] .glass,
+  [data-animation-level='none'] .glass-card,
+  [data-animation-level='none'] [class*='backdrop-blur'],
+  [data-animation-level='low'] .surface-glass,
+  [data-animation-level='low'] .glass,
+  [data-animation-level='low'] .glass-card,
+  [data-animation-level='low'] [class*='backdrop-blur'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* none: sin hover con transform */
+  [data-animation-level='none'] .surface-glass-interactive:hover,
+  [data-animation-level='none'] .glass-card:hover,
+  [data-animation-level='none'] .lift-card:hover,
+  [data-animation-level='none'] .card-lift:hover {
+    transform: none !important;
+  }
+
+  /* G7: Sonner fija su transición con !important más abajo en la cascada */
+  [data-animation-level='none'] [data-sonner-toast] {
+    transition: none !important;
+  }
+
+  /* low: micro-transiciones rápidas solo en controles interactivos */
+  [data-animation-level='low'] button,
+  [data-animation-level='low'] a,
+  [data-animation-level='low'] input,
+  [data-animation-level='low'] select,
+  [data-animation-level='low'] textarea,
+  [data-animation-level='low'] [role='button'] {
+    transition-duration: 150ms;
+  }
+
+  /* G6: low no paga animaciones decorativas infinitas */
+  [data-animation-level='low'] .animate-aurora,
+  [data-animation-level='low'] .animate-shimmer-slide,
+  [data-animation-level='low'] .animate-spin-around,
+  [data-animation-level='low'] .animate-meteor,
+  [data-animation-level='low'] .animate-marquee,
+  [data-animation-level='low'] .animate-marquee-vertical,
+  [data-animation-level='low'] .animate-shine,
+  [data-animation-level='low'] .destello-flotante {
+    animation: none !important;
+  }
+
+  /* Móvil: sin blur en ninguna utilidad backdrop-blur-* */
+  @media (max-width: 767px) {
+    [class*='backdrop-blur'] {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Bloque 3 — Utilidades de superficie y las 6 degradaciones */
+
+  .surface-container {
+    border-radius: var(--radius-surface);
+  }
+
+  .surface-container > .surface-inset {
+    border-radius: max(0px, calc(var(--radius-surface) - var(--radius-surface-padding)));
+  }
+
+  .surface-solid,
+  .surface-glass {
+    background-color: var(--surface-bg);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
+  }
+
+  /* high: único nivel que activa el vidrio (opt-in, nunca vidrio sobre vidrio) */
+  [data-animation-level='high'] .surface-glass {
+    background-color: var(--liquid-bg);
+    border-color: var(--liquid-border);
+    box-shadow:
+      var(--liquid-highlight),
+      var(--liquid-shadow);
+    -webkit-backdrop-filter: blur(var(--liquid-blur)) saturate(var(--liquid-saturate));
+    backdrop-filter: blur(var(--liquid-blur)) saturate(var(--liquid-saturate));
+  }
+
+  /* Movimiento suave solo con puntero fino y solo en superficies interactivas */
+  @media (hover: hover) and (pointer: fine) {
+    [data-animation-level='high'] .surface-glass-interactive {
+      transition:
+        transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-animation-level='high'] .surface-glass-interactive:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Degradación 1/6 — móvil: fondo sólido y sin blur */
+  @media (max-width: 767px) {
+    [data-animation-level='high'] .surface-glass {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-border);
+      box-shadow: var(--surface-shadow);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Degradación 2/6 — sin soporte de backdrop-filter */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    [data-animation-level='high'] .surface-glass {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-border);
+      box-shadow: var(--surface-shadow);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Degradación 3/6 — transparencia reducida */
+  @media (prefers-reduced-transparency: reduce) {
+    [data-animation-level='high'] .surface-glass,
+    [data-animation-level='high'] .glass,
+    [data-animation-level='high'] .glass-card {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-border);
+      box-shadow: var(--surface-shadow);
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* Degradación 4/6 — contraste reforzado */
+  @media (prefers-contrast: more) {
+    [data-animation-level='high'] .surface-glass,
+    [data-animation-level='high'] .glass,
+    [data-animation-level='high'] .glass-card {
+      background-color: var(--surface-bg);
+      border: 2px solid #F5F2FF;
+      box-shadow: none;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* Degradación 5/6 — colores forzados del sistema */
+  @media (forced-colors: active) {
+    [data-animation-level='high'] .surface-glass,
+    [data-animation-level='high'] .glass,
+    [data-animation-level='high'] .glass-card {
+      forced-color-adjust: auto;
+      color: CanvasText;
+      background: Canvas;
+      border: 1px solid CanvasText;
+      box-shadow: none;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+
+  /* Degradación 6/6 — movimiento reducido */
+  @media (prefers-reduced-motion: reduce) {
+    [data-animation-level='high'] .surface-glass,
+    [data-animation-level='high'] .glass,
+    [data-animation-level='high'] .glass-card {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-border);
+      box-shadow: var(--surface-shadow);
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+
+    [data-animation-level='high'] .surface-glass-interactive:hover {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+}

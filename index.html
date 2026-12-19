@@ -19,6 +19,22 @@
     />
     <!-- Las tipografías están autoalojadas (ver src/main.tsx) -->
     <title>¡Feliz cumpleaños, Mary! ✨</title>
+    <!-- Bootstrap síncrono anti-parpadeo (G8): fija el nivel antes de montar React -->
+    <script>
+      try {
+        var nivel = window.localStorage.getItem("animation_level");
+        if (nivel !== "none" && nivel !== "low" && nivel !== "high") {
+          nivel =
+            window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "none"
+              : "high";
+        }
+        document.documentElement.dataset.animationLevel = nivel;
+      } catch {
+        document.documentElement.dataset.animationLevel = "high";
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
