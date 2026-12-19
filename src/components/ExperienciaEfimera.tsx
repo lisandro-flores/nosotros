@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import {
-  calcularProgresoCine,
   ESCENAS_CINE,
   TELON_INICIAL,
 } from "../data/guionCine";
@@ -16,7 +16,6 @@ import { LightRays } from "./ui/LightRays";
 import { Meteors } from "./ui/Meteors";
 import { ShimmerButton } from "./ui/ShimmerButton";
 import { SparklesText } from "./ui/SparklesText";
-import { SpinningText } from "./ui/SpinningText";
 import { EscenaRetratoCine } from "./EscenaRetratoCine";
 import { VelasEfimeras } from "./VelasEfimeras";
 
@@ -33,8 +32,10 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   const [fraccionEscena, setFraccionEscena] = useState(0);
   const [pausado, setPausado] = useState(false);
   const transcurridoRef = useRef(0);
+  const holdTimerRef = useRef<number | null>(null);
+  const pausaPorPresionRef = useRef(false);
+  const punteroInicioRef = useRef<{ x: number; y: number; tiempo: number } | null>(null);
   const escena = ESCENAS_CINE[indiceEscena]!;
-  const notaEfimera = escena.tipo === "cierre" ? escena.notaEfimera : "";
 
   useWakeLock(estado === "reproduciendo" && !pausado);
 
@@ -62,13 +63,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   }, [estado, escena.tipo]);
 
   useEffect(() => {
-    if (
-      estado !== "reproduciendo" ||
-      pausado ||
-      escena.tipo === "deseo"
-    ) {
-      return;
-    }
+    if (estado !== "reproduciendo" || pausado || escena.tipo === "deseo") return;
 
     let frameId: number | null = null;
     let ultimoFrame: number | null = null;
@@ -90,6 +85,10 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
       if (frameId !== null) cancelAnimationFrame(frameId);
     };
   }, [avanzarEscena, estado, escena, pausado]);
+
+  useEffect(() => () => {
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+  }, []);
 
   const iniciarProyeccion = () => {
     void audio.iniciar();
@@ -119,17 +118,57 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     setPausado((anterior) => !anterior);
   };
 
-  const resaltarFrase = (texto: string, frase?: string) => {
-    if (!frase) return texto;
-    const inicio = texto.indexOf(frase);
-    if (inicio < 0) return texto;
-    return (
-      <>
-        {texto.slice(0, inicio)}
-        <span className="subrayado-festivo">{frase}</span>
-        {texto.slice(inicio + frase.length)}
-      </>
-    );
+  const manejarPointerDown = (evento: ReactPointerEvent<HTMLDivElement>) => {
+    if (estado !== "reproduciendo" || escena.tipo === "deseo") return;
+    if ((evento.target as HTMLElement).closest("button")) return;
+    punteroInicioRef.current = {
+      x: evento.clientX,
+      y: evento.clientY,
+      tiempo: performance.now(),
+    };
+    holdTimerRef.current = window.setTimeout(() => {
+      if (!pausado) {
+        pausaPorPresionRef.current = true;
+        audio.alternarPausa();
+        setPausado(true);
+      }
+    }, 240);
+  };
+
+  const liberarPresion = (evento: ReactPointerEvent<HTMLDivElement>) => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+
+    if (pausaPorPresionRef.current) {
+      pausaPorPresionRef.current = false;
+      audio.alternarPausa();
+      setPausado(false);
+      punteroInicioRef.current = null;
+      return;
+    }
+
+    const inicio = punteroInicioRef.current;
+    punteroInicioRef.current = null;
+    if (!inicio || performance.now() - inicio.tiempo >= 240) return;
+    const limite = evento.currentTarget.getBoundingClientRect().width;
+    if (evento.clientX - evento.currentTarget.getBoundingClientRect().left > limite * 0.67) {
+      avanzarEscena();
+    }
+  };
+
+  const cancelarPresion = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (pausaPorPresionRef.current) {
+      pausaPorPresionRef.current = false;
+      audio.alternarPausa();
+      setPausado(false);
+    }
+    punteroInicioRef.current = null;
   };
 
   const palabraInterludio = escena.tipo === "interludio"
@@ -139,240 +178,243 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
       )
     : 0;
 
+  const tieneFondo = escena.tipo === "apertura" ||
+    escena.tipo === "verso" ||
+    escena.tipo === "interludio" ||
+    escena.tipo === "cierre";
+  const fondoIndex = tieneFondo && "fotoFondoIndex" in escena
+    ? escena.fotoFondoIndex ?? 0
+    : 0;
+  const escenaFinal = ESCENAS_CINE[ESCENAS_CINE.length - 1];
+  const notaEfimera = escenaFinal?.tipo === "cierre" ? escenaFinal.notaEfimera : "";
+
   return (
-    <main className="fixed inset-0 h-dvh w-screen select-none overflow-hidden bg-[#07040E] text-[#F5F2FF] antialiased">
-      {estado === "telon" && (
-        <section className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-5 text-center">
-          {nivelAnimacion === "high" && (
-            <>
-              <LightRays count={7} color="rgba(167, 139, 250, 0.18)" className="z-0 opacity-60" />
-              <Meteors number={18} className="z-0" />
-            </>
-          )}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-[16%] size-72 rounded-full bg-[radial-gradient(circle,_rgba(167,139,250,0.28)_0%,_rgba(88,28,135,0.12)_42%,_transparent_72%)] sm:size-96"
-          />
-          <div className="relative z-10 mb-7 flex size-40 items-center justify-center sm:mb-8 sm:size-48">
+    <main className="fixed inset-0 flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#05030A] text-[#F5F2FF] antialiased">
+      <div className="relative h-dvh w-full overflow-hidden bg-[#07040E] md:h-[min(92dvh,860px)] md:max-w-[430px] md:rounded-[2rem] md:border md:border-violet-300/20 md:shadow-[0_32px_90px_-20px_rgba(0,0,0,0.85)]">
+        {estado === "telon" && (
+          <section className="relative h-full w-full overflow-hidden">
             <img
               src={FOTOS_MARY[0]!.src}
-              alt=""
-              className="size-32 rounded-full border border-violet-200/35 object-cover object-[50%_20%] shadow-2xl shadow-violet-950/60 sm:size-40"
+              alt={FOTOS_MARY[0]!.titulo}
+              className="absolute inset-0 h-full w-full object-cover object-[50%_20%]"
             />
             {nivelAnimacion === "high" && (
-              <SpinningText
-                className="absolute inset-0 size-full text-[10px]"
-                radius={88}
-                duration={24}
-              >
-                {"✦ HOY ES TU CUMPLEAÑOS · MARY · "}
-              </SpinningText>
+              <>
+                <LightRays count={5} color="rgba(167, 139, 250, 0.14)" className="z-0 opacity-50" />
+                <Meteors number={10} className="z-0" />
+              </>
             )}
-          </div>
-          <div className="relative z-10 max-w-2xl">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-              {TELON_INICIAL.etiqueta}
-            </p>
-            <h1 className="fuente-serif mt-3 text-3xl leading-tight font-bold sm:text-5xl">
-              {nivelAnimacion === "high" ? (
-                <SparklesText>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-linear-to-b from-transparent from-35% via-[#07040E]/20 via-55% to-[#07040E] to-100%"
+            />
+            <div
+              className="absolute inset-x-5 z-10 text-center"
+              style={{ bottom: "calc(env(safe-area-inset-bottom) + 2.5rem)" }}
+            >
+              <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                {TELON_INICIAL.etiqueta}
+              </p>
+              <h1 className="fuente-serif mt-3 text-3xl leading-tight font-bold">
+                {nivelAnimacion === "high" ? (
+                  <SparklesText>
+                    <AuroraText>{TELON_INICIAL.titulo}</AuroraText>
+                  </SparklesText>
+                ) : (
                   <AuroraText>{TELON_INICIAL.titulo}</AuroraText>
-                </SparklesText>
-              ) : (
-                <AuroraText>{TELON_INICIAL.titulo}</AuroraText>
-              )}
-            </h1>
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#DDD6FE] sm:text-base">
-              {TELON_INICIAL.subtitulo}
-            </p>
-            <p className="mt-4 text-xs tracking-wide text-[#B9A9D1] sm:text-sm">
-              {TELON_INICIAL.indicacionAudio}
-            </p>
-            <div className="surface-glass mt-7 inline-flex rounded-full p-1.5">
-              <ShimmerButton onClick={iniciarProyeccion}>{TELON_INICIAL.textoBoton}</ShimmerButton>
+                )}
+              </h1>
+              <p className="mx-auto mt-3 max-w-[22rem] text-sm leading-relaxed text-[#DDD6FE]">
+                {TELON_INICIAL.subtitulo}
+              </p>
+              <p className="mt-3 text-xs tracking-wide text-[#B9A9D1]">
+                {TELON_INICIAL.indicacionAudio}
+              </p>
+              <div className="surface-glass mt-5 inline-flex rounded-full p-1.5">
+                <ShimmerButton onClick={iniciarProyeccion} className="min-h-12">
+                  {TELON_INICIAL.textoBoton}
+                </ShimmerButton>
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {estado === "reproduciendo" && (
-        <>
+        {estado === "reproduciendo" && (
           <div
-            aria-hidden="true"
-            className="fixed top-0 inset-x-0 z-50 h-[2px] origin-left bg-linear-to-r from-[#A78BFA] via-[#F5C451] to-[#DDD6FE]"
-            style={{ transform: `scaleX(${calcularProgresoCine(indiceEscena, fraccionEscena)})` }}
-          />
-          <div className="fixed top-4 right-4 z-50 flex items-center gap-1 rounded-full surface-glass p-1 sm:top-5 sm:right-6">
-            <button
-              type="button"
-              aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
-              className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
-              onClick={audio.alternarSilencio}
-            >
-              {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
-            </button>
-            <button
-              type="button"
-              aria-label={pausado ? "Reanudar" : "Pausar"}
-              className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
-              onClick={alternarPausa}
-            >
-              {pausado ? <Play size={19} /> : <Pause size={19} />}
-            </button>
-            <button
-              type="button"
-              aria-label="Avanzar escena"
-              className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
-              onClick={avanzarEscena}
-            >
-              <ChevronRight size={20} />
-            </button>
-          </div>
-
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={escena.id}
-              className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7, ease: "easeInOut" }}
-            >
-              {escena.tipo === "apertura" && (
-                <section className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-6 text-center">
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-                    {escena.etiqueta}
-                  </p>
-                  <h2 className="fuente-serif mt-5 text-4xl font-semibold sm:text-6xl">
-                    {escena.lineaPrincipal}
-                  </h2>
-                  <p className="mt-5 max-w-xl text-base leading-relaxed text-[#DDD6FE] sm:text-xl">
-                    {escena.lineaSecundaria}
-                  </p>
-                </section>
-              )}
-
-              {escena.tipo === "verso" && (
-                <section className="mx-auto max-w-3xl px-7 text-center">
-                  {escena.etiqueta && (
-                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-                      {escena.etiqueta}
-                    </p>
-                  )}
-                  <p className="fuente-serif mt-5 text-2xl leading-relaxed text-[#F5F2FF] sm:text-4xl">
-                    {escena.texto}
-                  </p>
-                  {escena.fraseDestacada && (
-                    <p className="mt-6 text-lg text-[#DDD6FE] sm:text-2xl">
-                      {resaltarFrase(escena.fraseDestacada, escena.fraseDestacada)}
-                    </p>
-                  )}
-                </section>
-              )}
-
-              {escena.tipo === "retrato" && (
-                <EscenaRetratoCine
-                  foto={FOTOS_MARY[escena.fotoIndex]!}
-                  kenBurns={escena.kenBurns}
-                  duracionMs={escena.duracionMs}
-                  pausado={pausado}
-                  nivelAnimacion={nivelAnimacion}
-                />
-              )}
-
-              {escena.tipo === "interludio" && (
-                <section className="mx-auto flex max-w-2xl flex-col items-center px-6 text-center">
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-                    {escena.etiqueta}
-                  </p>
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={escena.palabras[palabraInterludio]}
-                      className="fuente-serif mt-8 text-4xl font-semibold text-[#FDE68A] sm:text-6xl"
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.5 }}
-                    >
-                      {escena.palabras[palabraInterludio]}
-                    </motion.p>
-                  </AnimatePresence>
-                </section>
-              )}
-
-              {escena.tipo === "deseo" && (
-                <VelasEfimeras
-                  etiqueta={escena.etiqueta}
-                  titulo={escena.titulo}
-                  instruccion={escena.instruccion}
-                  celebracion={escena.celebracion}
-                  silenciado={audio.silenciado}
-                  nivelAnimacion={nivelAnimacion}
-                  onCompletado={avanzarEscena}
-                />
-              )}
-
-              {escena.tipo === "cierre" && (
-                <section className="mx-auto max-w-3xl px-7 text-center">
-                  <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-                    {escena.titulo}
-                  </p>
-                  <h2 className="fuente-serif mt-5 text-4xl font-semibold sm:text-6xl">
-                    {nivelAnimacion === "high" ? (
-                      <SparklesText>
-                        <AuroraText>¡Feliz cumpleaños, Mary!</AuroraText>
-                      </SparklesText>
-                    ) : (
-                      <AuroraText>¡Feliz cumpleaños, Mary!</AuroraText>
-                    )}
-                  </h2>
-                  <p className="mt-5 text-base leading-relaxed text-[#DDD6FE] sm:text-xl">
-                    {escena.mensaje}
-                  </p>
-                  <p className="fuente-manuscrita mt-7 text-3xl text-[#FDE68A] sm:text-4xl">
-                    {escena.firma}
-                  </p>
-                </section>
-              )}
-            </motion.div>
-          </AnimatePresence>
-
-          {audio.errorAudio && (
-            <p
-              role="status"
-              className="fixed top-16 right-5 z-40 max-w-56 text-right text-xs text-[#DDD6FE]/75 sm:right-7"
-            >
-              El audio no está disponible; la proyección continúa.
-            </p>
-          )}
-          <p className="fixed bottom-4 left-5 z-40 text-xs text-[#DDD6FE]/65 sm:bottom-6 sm:left-7">
-            ♪ Noche de brujas · José Madero
-          </p>
-        </>
-      )}
-
-      {estado === "finalizado" && (
-        <motion.section
-          className="flex h-full w-full flex-col items-center justify-center bg-[#07040E] px-6 text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.3, ease: "easeOut" }}
-        >
-          <p className="max-w-2xl text-sm leading-relaxed text-[#B9A9D1] sm:text-base">
-            {notaEfimera}
-          </p>
-          <h2 className="fuente-serif mt-7 text-3xl font-semibold text-[#F5F2FF] sm:text-5xl">
-            ¡Feliz cumpleaños, Mary!
-          </h2>
-          <button
-            type="button"
-            className="mt-9 min-h-11 rounded-full border border-violet-200/20 px-5 py-2.5 text-sm text-[#DDD6FE] transition-colors hover:border-violet-200/50 hover:text-[#F5F2FF] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A78BFA] touch-manipulation"
-            onClick={reiniciarProyeccion}
+            className="absolute inset-0 select-none overflow-hidden"
+            onPointerDown={manejarPointerDown}
+            onPointerUp={liberarPresion}
+            onPointerCancel={cancelarPresion}
+            onPointerLeave={cancelarPresion}
           >
-            Ver de nuevo
-          </button>
-        </motion.section>
-      )}
+            <div
+              aria-label="Progreso de escenas"
+              className="absolute inset-x-0 z-50 flex gap-1 px-3"
+              style={{ top: "calc(env(safe-area-inset-top) + 0.75rem)" }}
+            >
+              {ESCENAS_CINE.map((_, indice) => (
+                <span key={indice} className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/20">
+                  <motion.span
+                    className="block h-full origin-left bg-[#F5F2FF]"
+                    animate={{
+                      scaleX: indice < indiceEscena ? 1 : indice === indiceEscena ? fraccionEscena : 0,
+                    }}
+                    transition={{ duration: 0.08, ease: "linear" }}
+                  />
+                </span>
+              ))}
+            </div>
+
+            <div className="surface-glass absolute right-3 z-50 flex items-center rounded-full p-1"
+              style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}>
+              <button type="button" aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
+                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                onClick={audio.alternarSilencio}>
+                {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
+              </button>
+              <button type="button" aria-label={pausado ? "Reanudar" : "Pausar"}
+                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                onClick={alternarPausa}>
+                {pausado ? <Play size={19} /> : <Pause size={19} />}
+              </button>
+              <button type="button" aria-label="Avanzar escena"
+                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                onClick={avanzarEscena}>
+                <ChevronRight size={20} />
+              </button>
+            </div>
+
+            {tieneFondo && (
+              <>
+                <img
+                  src={FOTOS_MARY[fondoIndex]!.src}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full object-cover object-[50%_22%] opacity-[0.20]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-linear-to-b from-[#07040E]/90 via-[#07040E]/55 to-[#07040E]/95"
+                />
+              </>
+            )}
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={escena.id}
+                className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, ease: "easeInOut" }}
+              >
+                {escena.tipo === "apertura" && (
+                  <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    <h2 className="fuente-serif mt-5 text-4xl font-semibold">{escena.lineaPrincipal}</h2>
+                    <p className="mt-5 max-w-sm text-base leading-relaxed text-[#DDD6FE]">{escena.lineaSecundaria}</p>
+                  </section>
+                )}
+                {escena.tipo === "verso" && (
+                  <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
+                    {escena.etiqueta && <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>}
+                    <p className="fuente-serif mt-5 text-2xl leading-relaxed text-[#F5F2FF]">{escena.texto}</p>
+                    {escena.fraseDestacada && (
+                      <p className="mt-6 text-lg text-[#DDD6FE]">
+                        {escena.fraseDestacada}
+                      </p>
+                    )}
+                  </section>
+                )}
+                {escena.tipo === "retrato" && (
+                  <EscenaRetratoCine
+                    foto={FOTOS_MARY[escena.fotoIndex]!}
+                    kenBurns={escena.kenBurns}
+                    duracionMs={escena.duracionMs}
+                    pausado={pausado}
+                    nivelAnimacion={nivelAnimacion}
+                  />
+                )}
+                {escena.tipo === "interludio" && (
+                  <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    <AnimatePresence mode="wait">
+                      <motion.p key={escena.palabras[palabraInterludio]}
+                        className="fuente-serif mt-8 text-4xl font-semibold text-[#FDE68A]"
+                        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.5 }}>
+                        {escena.palabras[palabraInterludio]}
+                      </motion.p>
+                    </AnimatePresence>
+                  </section>
+                )}
+                {escena.tipo === "deseo" && (
+                  <VelasEfimeras
+                    etiqueta={escena.etiqueta}
+                    titulo={escena.titulo}
+                    instruccion={escena.instruccion}
+                    celebracion={escena.celebracion}
+                    silenciado={audio.silenciado}
+                    nivelAnimacion={nivelAnimacion}
+                    fotoFondoIndex={escena.fotoFondoIndex}
+                    onCompletado={avanzarEscena}
+                  />
+                )}
+                {escena.tipo === "cierre" && (
+                  <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.titulo}</p>
+                    <h2 className="fuente-serif mt-5 text-4xl font-semibold">
+                      {nivelAnimacion === "high" ? (
+                        <SparklesText><AuroraText>¡Feliz cumpleaños, Mary!</AuroraText></SparklesText>
+                      ) : (
+                        <AuroraText>¡Feliz cumpleaños, Mary!</AuroraText>
+                      )}
+                    </h2>
+                    <p className="mt-5 text-base leading-relaxed text-[#DDD6FE]">{escena.mensaje}</p>
+                    <p className="fuente-manuscrita mt-7 text-3xl text-[#FDE68A]">{escena.firma}</p>
+                  </section>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            {audio.errorAudio && (
+              <p role="status" className="absolute top-20 right-4 z-40 max-w-56 text-right text-xs text-[#DDD6FE]/75">
+                El audio no está disponible; la proyección continúa.
+              </p>
+            )}
+            <p
+              className="absolute left-4 z-40 text-xs text-[#DDD6FE]/65"
+              style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.85rem)" }}
+            >
+              ♪ Noche de brujas · José Madero
+            </p>
+          </div>
+        )}
+
+        {estado === "finalizado" && (
+          <motion.section
+            className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }}
+          >
+            <img src={FOTOS_MARY[0]!.src} alt="" aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_20%] opacity-25" />
+            <div className="absolute inset-0 bg-[#07040E]/80" />
+            <div className="relative z-10">
+              <p className="max-w-xs text-sm leading-relaxed text-[#B9A9D1]">
+                {notaEfimera}
+              </p>
+              <h2 className="fuente-serif mt-7 text-3xl font-semibold text-[#F5F2FF]">
+                ¡Feliz cumpleaños, Mary!
+              </h2>
+              <button type="button"
+                className="surface-glass mt-9 min-h-12 rounded-full px-5 py-2.5 text-sm text-[#DDD6FE] touch-manipulation"
+                onClick={reiniciarProyeccion}>
+                Ver de nuevo
+              </button>
+            </div>
+          </motion.section>
+        )}
+      </div>
     </main>
   );
 }

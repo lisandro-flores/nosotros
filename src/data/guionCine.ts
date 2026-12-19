@@ -24,6 +24,7 @@ export type EscenaCine =
       etiqueta: string;
       lineaPrincipal: string;
       lineaSecundaria: string;
+      fotoFondoIndex?: number;
     }
   | {
       id: string;
@@ -32,6 +33,7 @@ export type EscenaCine =
       etiqueta?: string;
       texto: string;
       fraseDestacada?: string;
+      fotoFondoIndex?: number;
     }
   | {
       id: string;
@@ -46,6 +48,7 @@ export type EscenaCine =
       duracionMs: number;
       etiqueta: string;
       palabras: string[];
+      fotoFondoIndex?: number;
     }
   | {
       id: string;
@@ -55,6 +58,7 @@ export type EscenaCine =
       titulo: string;
       instruccion: string;
       celebracion: string;
+      fotoFondoIndex?: number;
     }
   | {
       id: string;
@@ -64,6 +68,7 @@ export type EscenaCine =
       mensaje: string;
       firma: string;
       notaEfimera: string;
+      fotoFondoIndex?: number;
     };
 
 /** Cartel que antecede a la proyección: invita a subir el volumen y a pulsar reproducir. */
@@ -88,6 +93,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     etiqueta: "Proyección especial · Hoy",
     lineaPrincipal: "Hoy celebramos a Mary",
     lineaSecundaria: "Una noche de brujas, risas y buena compañía. Que empiece la función.",
+    fotoFondoIndex: 0,
   },
   {
     id: "02-verso-uno",
@@ -97,6 +103,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     texto:
       "Si hay algo que se agradece hoy es tu forma de estar: sencilla, alegre y siempre lista para un plan.",
     fraseDestacada: "Feliz cumpleaños, Mary.",
+    fotoFondoIndex: 1,
   },
   {
     id: "03-verso-dos",
@@ -106,6 +113,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     texto:
       "Que esta noche traiga conversaciones largas, risas sin prisa y motivos nuevos para sonreír.",
     fraseDestacada: "Por un año lleno de cosas buenas.",
+    fotoFondoIndex: 3,
   },
   {
     id: "04-retrato-01",
@@ -147,6 +155,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
       "Ganas de crecer",
       "Planes por venir",
     ],
+    fotoFondoIndex: 5,
   },
   {
     id: "09-retrato-05",
@@ -191,6 +200,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     texto:
       "Por tu manera de hacer más ligero cualquier encuentro, por tu risa y por estar siempre con la puerta abierta. Hoy va por ti.",
     fraseDestacada: "¡Feliz día, Mary!",
+    fotoFondoIndex: 8,
   },
   {
     id: "15-deseo",
@@ -200,6 +210,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     titulo: "Pide tu deseo",
     instruccion: "Toma aire y sopla las velas: lo que pidas ahora mismo va en camino.",
     celebracion: "¡Feliz cumpleaños! Que sigan los buenos momentos.",
+    fotoFondoIndex: 7,
   },
   {
     id: "16-cierre",
@@ -211,6 +222,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     firma: "Lisandro",
     notaEfimera:
       "Este instante se queda en el recuerdo, no en la pantalla: la proyección se disuelve al terminar.",
+    fotoFondoIndex: 0,
   },
 ];
 

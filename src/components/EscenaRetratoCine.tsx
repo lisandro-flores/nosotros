@@ -54,11 +54,11 @@ export function EscenaRetratoCine({
 
   const escala =
     puedeAnimar && kenBurns === "zoom-in"
-      ? 1 + avance * 0.12
+      ? 1 + avance * 0.07
       : puedeAnimar && kenBurns === "zoom-out"
-        ? 1.12 - avance * 0.12
+        ? 1.07 - avance * 0.07
         : puedeAnimar
-          ? 1.12
+          ? 1.07
           : 1;
   const desplazamiento =
     puedeAnimar && kenBurns === "pan-left"
@@ -70,11 +70,19 @@ export function EscenaRetratoCine({
 
   return (
     <div
-      className="absolute inset-0 flex items-center justify-center bg-[#07040E] md:bg-[radial-gradient(ellipse_at_center,_#241538_0%,_#07040E_68%)]"
+      className="absolute inset-0 flex items-center justify-center overflow-hidden bg-[#07040E]"
       data-testid="escena-retrato"
     >
+      {fotoHorizontal && (
+        <img
+          src={foto.src}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-20"
+        />
+      )}
       <motion.div
-        className="flex h-full w-full items-center justify-center overflow-hidden md:h-full"
+        className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
         style={{ transform: `translateX(${desplazamiento}%) scale(${escala})` }}
       >
         <img
@@ -82,21 +90,20 @@ export function EscenaRetratoCine({
           alt={foto.titulo}
           className={
             fotoHorizontal
-              ? "max-h-[76dvh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
-              : "h-full w-full object-cover object-[50%_22%] md:h-[76dvh] md:w-auto md:max-w-[92vw] md:rounded-2xl md:object-contain md:shadow-2xl"
+              ? "w-[92%] max-w-full rounded-2xl object-contain shadow-2xl"
+              : "h-full w-full object-cover object-[50%_22%]"
           }
         />
       </motion.div>
 
-      {!fotoHorizontal && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#07040E]/70 via-transparent to-[#07040E]/75 md:hidden"
-        />
-      )}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#07040E]/80 via-transparent to-[#07040E]/85"
+      />
 
       <motion.div
-        className="surface-glass absolute inset-x-4 bottom-6 z-10 mx-auto max-w-xl rounded-2xl px-5 py-4 text-center sm:bottom-8 sm:px-7 sm:py-5"
+        className="surface-glass absolute inset-x-4 z-10 mx-auto max-w-xl rounded-2xl px-4 py-3 text-center"
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 2.9rem)" }}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 8 }}

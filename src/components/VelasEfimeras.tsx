@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { dispararConfetiCumpleanos } from "../utils/confetti";
 import { tocarSoplido } from "../utils/sonidoFestivo";
 import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
+import { FOTOS_MARY } from "../data/maryFotos";
 
 interface VelasEfimerasProps {
   etiqueta: string;
@@ -10,6 +11,7 @@ interface VelasEfimerasProps {
   celebracion: string;
   silenciado: boolean;
   nivelAnimacion: NivelAnimacion;
+  fotoFondoIndex?: number;
   onCompletado: () => void;
 }
 
@@ -22,6 +24,7 @@ export function VelasEfimeras({
   celebracion,
   silenciado,
   nivelAnimacion,
+  fotoFondoIndex = 0,
   onCompletado,
 }: VelasEfimerasProps) {
   const [velasEncendidas, setVelasEncendidas] = useState(VELAS_INICIALES);
@@ -59,7 +62,21 @@ export function VelasEfimeras({
   };
 
   return (
-    <section className="relative z-10 flex h-full w-full flex-col items-center justify-center px-5 text-center">
+    <section
+      className="relative z-10 flex h-full w-full flex-col items-center justify-center px-5 text-center"
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}
+    >
+      <img
+        src={FOTOS_MARY[fotoFondoIndex]?.src}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover object-[50%_22%] opacity-[0.16]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-b from-[#07040E]/80 via-[#07040E]/35 to-[#07040E]/90"
+      />
+      <div className="relative z-10 flex w-full flex-col items-center">
       <p className="text-xs font-semibold tracking-[0.22em] text-[#C4B5FD] uppercase sm:text-sm">
         {etiqueta}
       </p>
@@ -108,12 +125,13 @@ export function VelasEfimeras({
       ) : (
         <button
           type="button"
-          className="surface-solid min-h-11 rounded-full border border-violet-300/30 px-6 py-3 text-sm font-semibold text-[#F5F2FF] transition-colors hover:border-violet-200/60 hover:bg-[#211631] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A78BFA] touch-manipulation"
+          className="surface-solid min-h-12 rounded-full border border-violet-300/30 px-6 py-3 text-sm font-semibold text-[#F5F2FF] transition-colors hover:border-violet-200/60 hover:bg-[#211631] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A78BFA] touch-manipulation"
           onClick={completarVelas}
         >
           Soplar las velas
         </button>
       )}
+      </div>
     </section>
   );
 }

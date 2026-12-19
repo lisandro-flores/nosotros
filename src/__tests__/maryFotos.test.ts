@@ -50,6 +50,15 @@ describe("Integridad del dataset de fotos de Mary", () => {
     expect(FOTOS_MARY.some((f) => f.destacada === true)).toBe(true);
   });
 
+  it("usa primero.jpeg como portada vertical 720x1280", () => {
+    expect(FOTOS_MARY[0]).toMatchObject({
+      w: 720,
+      h: 1280,
+      orientacion: "vertical",
+      destacada: true,
+    });
+  });
+
   it("los textos tienen contenido y respetan el tono anti-romance", () => {
     for (const foto of FOTOS_MARY) {
       for (const texto of [foto.titulo, foto.etiqueta, foto.pie]) {
