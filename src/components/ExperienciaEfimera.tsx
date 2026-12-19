@@ -45,12 +45,11 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
       setFraccionEscena(0);
       if (siguienteIndice >= ESCENAS_CINE.length) {
         setEstado("finalizado");
-        audio.desvanecerYDetener();
         return;
       }
       setIndiceEscena(siguienteIndice);
     },
-    [audio.desvanecerYDetener],
+    [],
   );
 
   const avanzarEscena = useCallback(() => {
@@ -110,7 +109,11 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     setFraccionEscena(0);
     setPausado(false);
     setEstado("reproduciendo");
-    void audio.reiniciar();
+    if (!audio.reproduciendo) {
+      void audio.reiniciar();
+    } else if (audio.pausado) {
+      audio.alternarPausa();
+    }
   };
 
   const alternarPausa = () => {
@@ -399,6 +402,29 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
             <img src={FOTOS_MARY[0]!.src} alt="" aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover object-[50%_20%] opacity-25" />
             <div className="absolute inset-0 bg-[#07040E]/80" />
+            {audio.reproduciendo && (
+              <div
+                className="surface-glass absolute right-4 z-40 flex items-center gap-1 rounded-full p-1"
+                style={{ top: "calc(env(safe-area-inset-top) + 1rem)" }}
+              >
+                <button
+                  type="button"
+                  aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
+                  className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                  onClick={audio.alternarSilencio}
+                >
+                  {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                </button>
+                <button
+                  type="button"
+                  aria-label={audio.pausado ? "Reanudar audio" : "Pausar audio"}
+                  className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                  onClick={audio.alternarPausa}
+                >
+                  {audio.pausado ? <Play size={19} /> : <Pause size={19} />}
+                </button>
+              </div>
+            )}
             <div className="relative z-10">
               <p className="max-w-xs text-sm leading-relaxed text-[#B9A9D1]">
                 {notaEfimera}
@@ -412,6 +438,14 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 Ver de nuevo
               </button>
             </div>
+            {audio.reproduciendo && !audio.pausado && (
+              <p
+                className="absolute left-4 z-40 text-xs text-[#DDD6FE]/65"
+                style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.85rem)" }}
+              >
+                ♪ Noche de brujas · José Madero
+              </p>
+            )}
           </motion.section>
         )}
       </div>
