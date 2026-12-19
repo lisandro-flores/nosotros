@@ -28,6 +28,7 @@ import {
   determinarAccionToque,
   resolverIndicePalabraInterludio,
 } from "../utils/navegacionCine";
+import { solicitarPantallaCompleta } from "../utils/pantallaCompleta";
 import { AuroraText } from "./ui/AuroraText";
 import { LightRays } from "./ui/LightRays";
 import { ShimmerButton } from "./ui/ShimmerButton";
@@ -219,6 +220,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   }, [actividadControles, controlesDisponibles, controlesExpandidos]);
 
   const iniciarProyeccion = () => {
+    solicitarPantallaCompleta();
     void audio.iniciar();
     FOTOS_MARY.forEach((foto) => {
       const imagen = new Image();
@@ -238,6 +240,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   };
 
   const reiniciarProyeccion = () => {
+    solicitarPantallaCompleta();
     transcurridoRef.current = 0;
     ultimoIndiceRef.current = 0;
     velasCompletadasRef.current = false;

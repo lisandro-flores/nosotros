@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   anteriorIndiceCircular,
   calcularDelayFraseDestacada,
@@ -9,6 +9,7 @@ import {
   resolverIndicePalabraInterludio,
   siguienteIndiceCircular,
 } from "../utils/navegacionCine";
+import { solicitarPantallaCompleta } from "../utils/pantallaCompleta";
 
 describe("Lógica pura de navegación y ritmo cinematográfico", () => {
   it("determinarAccionToque mapea zonas izquierda, centro y derecha", () => {
@@ -72,5 +73,36 @@ describe("Lógica pura de navegación y ritmo cinematográfico", () => {
     expect(anteriorIndiceCircular(0, 9)).toBe(8);
     expect(anteriorIndiceCircular(4, 9)).toBe(3);
     expect(siguienteIndiceCircular(0, 0)).toBe(0);
+  });
+
+  it("solicitarPantallaCompleta invoca requestFullscreen de forma segura sin lanzar errores", () => {
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    const fakeDoc = {
+      fullscreenElement: null,
+      documentElement: { requestFullscreen },
+    } as unknown as Document;
+
+    solicitarPantallaCompleta(fakeDoc);
+    expect(requestFullscreen).toHaveBeenCalledWith({ navigationUI: "hide" });
+
+    // Si ya está en pantalla completa no vuelve a invocarla
+    const alreadyFullDoc = {
+      fullscreenElement: {},
+      documentElement: { requestFullscreen: vi.fn() },
+    } as unknown as Document;
+    solicitarPantallaCompleta(alreadyFullDoc);
+    expect(
+      (alreadyFullDoc.documentElement as unknown as { requestFullscreen: ReturnType<typeof vi.fn> })
+        .requestFullscreen,
+    ).not.toHaveBeenCalled();
+
+    // Si el navegador rechaza o lanza error, no rompe la reproducción
+    const failingDoc = {
+      fullscreenElement: null,
+      documentElement: {
+        requestFullscreen: vi.fn().mockRejectedValue(new Error("blocked")),
+      },
+    } as unknown as Document;
+    expect(() => solicitarPantallaCompleta(failingDoc)).not.toThrow();
   });
 });
