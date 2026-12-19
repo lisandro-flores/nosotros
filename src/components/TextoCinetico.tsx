@@ -63,13 +63,13 @@ export function TextoCinetico({
       variants={variantesContenedor}
       initial="oculto"
       animate="visible"
-      transition={{ delayChildren: delay, staggerChildren: 0.025 }}
+      transition={{ delayChildren: delay, staggerChildren: 0.028 }}
     >
       {texto.split(/\s+/).filter(Boolean).map((palabra, indice) => (
         <span
           key={`${palabra}-${indice}`}
           aria-hidden="true"
-          className="mr-[0.28em] inline-block overflow-hidden align-bottom"
+          className="mr-[0.28em] -mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom"
         >
           <motion.span className="inline-block" variants={variantesPalabra}>
             {palabra}

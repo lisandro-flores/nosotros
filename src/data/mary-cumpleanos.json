@@ -218,6 +218,12 @@
     "felicitacionFinal": "¡Feliz cumpleaños, Mary!",
     "botonVelas": "Soplar las velas",
     "botonReiniciar": "Ver de nuevo",
+    "botonGaleria": "Explorar fotos",
+    "cerrarGaleria": "Volver al cierre",
+    "tituloGaleria": "Tus momentos",
+    "subtituloGaleria": "Toca cualquier foto para verla con calma.",
+    "pistaPausa": "Mantén presionado para pausar",
+    "pistaVelas": "Toca cada vela o sóplalas todas",
     "estadoPausa": "Pausado",
     "audioNoDisponible": "El audio no está disponible; la proyección continúa.",
     "controles": {
@@ -231,6 +237,7 @@
       "reanudar": "Reanudar",
       "pausarAudio": "Pausar audio",
       "reanudarAudio": "Reanudar audio",
+      "retrocederEscena": "Escena anterior",
       "avanzarEscena": "Avanzar escena",
       "apagarVela": "Apagar vela {numero}",
       "velaApagada": "Vela {numero} apagada"

@@ -54,6 +54,12 @@ export interface ContenidoMary {
     felicitacionFinal: string;
     botonVelas: string;
     botonReiniciar: string;
+    botonGaleria: string;
+    cerrarGaleria: string;
+    tituloGaleria: string;
+    subtituloGaleria: string;
+    pistaPausa: string;
+    pistaVelas: string;
     estadoPausa: string;
     audioNoDisponible: string;
     controles: {
@@ -67,6 +73,7 @@ export interface ContenidoMary {
       reanudar: string;
       pausarAudio: string;
       reanudarAudio: string;
+      retrocederEscena: string;
       avanzarEscena: string;
       apagarVela: string;
       velaApagada: string;

@@ -6,9 +6,12 @@ export interface EstadoAudioCine {
   pausado: boolean;
   silenciado: boolean;
   errorAudio: boolean;
+  tiempoActual: number;
+  duracion: number;
   iniciar: () => Promise<boolean>;
   alternarPausa: () => void;
   alternarSilencio: () => void;
+  buscar: (segundos: number) => void;
   desvanecerYDetener: () => void;
   reiniciar: () => Promise<boolean>;
 }
@@ -37,6 +40,8 @@ export function useAudioCine(): EstadoAudioCine {
   const [pausado, setPausado] = useState(false);
   const [silenciado, setSilenciado] = useState(false);
   const [errorAudio, setErrorAudio] = useState(false);
+  const [tiempoActual, setTiempoActual] = useState(0);
+  const [duracion, setDuracion] = useState<number>(AUDIO_CINE.duracionSeg);
 
   const fijarBanderas = useCallback((cambios: Partial<BanderasAudio>) => {
     banderasRef.current = { ...banderasRef.current, ...cambios };
@@ -47,7 +52,22 @@ export function useAudioCine(): EstadoAudioCine {
 
   const manejarFin = useCallback(() => {
     fijarBanderas({ reproduciendo: false, pausado: true });
+    if (audioRef.current && Number.isFinite(audioRef.current.duration)) {
+      setTiempoActual(audioRef.current.duration);
+    }
   }, [fijarBanderas]);
+
+  const manejarTiempo = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.currentTime)) return;
+    setTiempoActual(audio.currentTime);
+  }, []);
+
+  const manejarDuracion = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    setDuracion(audio.duration);
+  }, []);
 
   const cancelarFade = useCallback(() => {
     if (rafRef.current !== null) {
@@ -65,9 +85,12 @@ export function useAudioCine(): EstadoAudioCine {
     audio.loop = false;
     audio.volume = 0;
     audio.addEventListener("ended", manejarFin);
+    audio.addEventListener("timeupdate", manejarTiempo);
+    audio.addEventListener("loadedmetadata", manejarDuracion);
+    audio.addEventListener("durationchange", manejarDuracion);
     audioRef.current = audio;
     return audio;
-  }, [manejarFin]);
+  }, [manejarDuracion, manejarFin, manejarTiempo]);
 
   /** Fade lineal con RAF. Si el usuario silencia, el volumen efectivo es 0. */
   const hacerFade = useCallback(
@@ -137,9 +160,28 @@ export function useAudioCine(): EstadoAudioCine {
     return true;
   }, [asegurarAudio, cancelarFade, fijarBanderas, hacerFade]);
 
+  const reiniciar = useCallback(async (): Promise<boolean> => {
+    cancelarFade();
+    const audio = asegurarAudio();
+    if (!audio) return false;
+
+    audio.pause();
+    audio.volume = 0;
+    try {
+      audio.currentTime = 0;
+    } catch {
+      // Algunos navegadores bloquean el seek antes de que cargue la pista.
+    }
+    setTiempoActual(0);
+    return iniciar();
+  }, [asegurarAudio, cancelarFade, iniciar]);
+
   const alternarPausa = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !banderasRef.current.reproduciendo) return;
+    if (!audio || !banderasRef.current.reproduciendo) {
+      void reiniciar();
+      return;
+    }
 
     if (banderasRef.current.pausado) {
       try {
@@ -157,7 +199,7 @@ export function useAudioCine(): EstadoAudioCine {
 
     audio.pause();
     fijarBanderas({ pausado: true });
-  }, [fijarBanderas]);
+  }, [fijarBanderas, reiniciar]);
 
   const alternarSilencio = useCallback(() => {
     const audio = audioRef.current;
@@ -171,6 +213,21 @@ export function useAudioCine(): EstadoAudioCine {
     }
   }, [fijarBanderas]);
 
+  const buscar = useCallback((segundos: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(segundos)) return;
+    const limite = Number.isFinite(audio.duration) && audio.duration > 0
+      ? audio.duration
+      : AUDIO_CINE.duracionSeg;
+    const destino = Math.min(limite, Math.max(0, segundos));
+    try {
+      audio.currentTime = destino;
+      setTiempoActual(destino);
+    } catch {
+      // Ignorar si el navegador aún no permite hacer seek.
+    }
+  }, []);
+
   const desvanecerYDetener = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -181,21 +238,6 @@ export function useAudioCine(): EstadoAudioCine {
     });
   }, [fijarBanderas, hacerFade]);
 
-  const reiniciar = useCallback(async (): Promise<boolean> => {
-    cancelarFade();
-    const audio = asegurarAudio();
-    if (!audio) return false;
-
-    audio.pause();
-    audio.volume = 0;
-    try {
-      audio.currentTime = 0;
-    } catch {
-      // Algunos navegadores bloquean el seek antes de que cargue la pista.
-    }
-    return iniciar();
-  }, [asegurarAudio, cancelarFade, iniciar]);
-
   useEffect(() => {
     montadoRef.current = true;
     return () => {
@@ -205,19 +247,25 @@ export function useAudioCine(): EstadoAudioCine {
       if (audio) {
         audio.pause();
         audio.removeEventListener("ended", manejarFin);
+        audio.removeEventListener("timeupdate", manejarTiempo);
+        audio.removeEventListener("loadedmetadata", manejarDuracion);
+        audio.removeEventListener("durationchange", manejarDuracion);
         audioRef.current = null;
       }
     };
-  }, [cancelarFade, manejarFin]);
+  }, [cancelarFade, manejarDuracion, manejarFin, manejarTiempo]);
 
   return {
     reproduciendo,
     pausado,
     silenciado,
     errorAudio,
+    tiempoActual,
+    duracion,
     iniciar,
     alternarPausa,
     alternarSilencio,
+    buscar,
     desvanecerYDetener,
     reiniciar,
   };
