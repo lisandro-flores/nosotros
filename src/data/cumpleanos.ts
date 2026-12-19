@@ -1,5 +1,5 @@
 import type { CapituloAlbum, CualidadEspecial, FotoPlana, Recuerdo } from "../types";
-import { recurso } from "../utils/ruta";
+import { FOTOS_MARY } from "./maryFotos";
 
 /**
  * 🎂 CONTENIDO CENTRAL DE LA PROPUESTA DE CUMPLEAÑOS
@@ -14,13 +14,19 @@ export const FIRMA_AUTOR = "Lisandro";
 export const ETIQUETA_PORTADA = "Celebración de cumpleaños";
 export const TITULO_PORTADA = `¡Feliz cumpleaños, ${NOMBRE_FESTEJADA}!`;
 export const SUBTITULO_PORTADA =
-  "Hoy es un gran día para felicitarte, celebrar tu vida y recordarte lo valiosa y especial que eres.";
+  "Hoy es tu cumpleaños, Mary: un gran día para celebrar tu vida, tu alegría y todo lo especial que eres.";
+export const FRASES_ROTATIVAS_HOY: string[] = [
+  "Hoy celebramos tu día",
+  "Un cumpleaños lleno de alegría",
+  "Que sobren motivos para brindar",
+  "Tu día, tus mejores momentos",
+];
 export const TEXTO_BOTON_ABRIR = "Abrir felicitación";
 export const TEXTO_BOTON_CONFETI = "Lanzar confeti";
 export const TEXTO_BOTON_RECORRIDO = "Comenzar el recorrido";
 export const TEXTO_BOTON_SALTAR_INTRO = "Ir directo";
 export const TEXTO_PROLOGO_TRANSICION =
-  "Ponte cómoda y disfruta... hoy celebramos tu día y lo especial que eres.";
+  "Ponte cómoda y disfruta... hoy es tu cumpleaños y vamos a celebrarte como mereces.";
 
 // Calibración de tiempos del recorrido (Modo Cine y carta progresiva)
 export const MODO_AUTOMATICO_INICIAL = true;
@@ -35,7 +41,7 @@ export const PAUSA_EN_CADA_FOTO_MS = 3800;
 export const CARTA_ETIQUETA = "Edición especial · Tu día";
 export const CARTA_SALUDO = `Hola, ${NOMBRE_FESTEJADA}:`;
 export const CARTA_PARRAFOS: string[] = [
-  "Hoy quería tomarme un momento tranquilo para felicitarte como se debe y desearte un cumpleaños lleno de alegría, calma y buenos momentos.",
+  "Hoy es tu cumpleaños, Mary, y quería tomarme un momento para felicitarte como se debe y desearte un día lleno de alegría, calma y buenos momentos.",
   "Eres una persona genuinamente especial: se nota en tu forma de ser, en tu energía y en lo bonito que se siente compartir el tiempo contigo. No todo el mundo deja esa huella tan auténtica en quienes tiene alrededor.",
   "Ojalá este nuevo año de vida te traiga proyectos que te ilusionen, metas cumplidas, mucha salud y motivos de sobra para seguir sonriendo tal como eres.",
 ];
@@ -116,109 +122,32 @@ export const DESEOS_SORPRESA: string[] = [
 export const SECCION_RECUERDOS_ETIQUETA = "Galería de momentos";
 export const SECCION_RECUERDOS_TITULO = "Instantes para recordar";
 export const SECCION_RECUERDOS_SUBTITULO =
-  "Algunas fotos de grandes días, salidas y sonrisas que vale la pena celebrar hoy.";
+  "Nueve fotos, muchas sonrisas y un motivo especial para celebrar: hoy es tu cumpleaños.";
 
-export const RECUERDOS: Recuerdo[] = [
-  {
-    src: recurso("foto1.webp"),
-    fecha: "Junio 2023",
-    titulo: "Un gran comienzo",
-    pie: "De esos días sencillos en los que la plática y la buena compañía lo hacen todo.",
-  },
-  {
-    src: recurso("foto2.webp"),
-    fecha: "Julio 2023",
-    titulo: "Vista en las alturas",
-    pie: "Paisaje increíble, aire fresco y una tarde que quedó guardada como gran recuerdo.",
-  },
-  {
-    src: recurso("foto3.webp"),
-    fecha: "Diciembre 2023",
-    titulo: "Noche de risas",
-    pie: "Sin necesidad de gran producción: buen humor, luces de ciudad y gran ambiente.",
-  },
-  {
-    src: recurso("foto4.webp"),
-    fecha: "Junio 2024",
-    titulo: "Sumando momentos",
-    pie: "Otra gran postal para celebrar la alegría con la que vives cada etapa.",
-  },
-];
+export const RECUERDOS: Recuerdo[] = FOTOS_MARY.slice(0, 4).map((foto) => ({
+  src: foto.src,
+  fecha: "Hoy",
+  etiqueta: foto.etiqueta,
+  titulo: foto.titulo,
+  pie: foto.pie,
+}));
 
 export const ALBUM: CapituloAlbum[] = [
   {
-    titulo: "Primeras salidas",
-    fecha: "Junio 2023",
-    frase: "Días tranquilos, buenas charlas y momentos que empezaron a sumar.",
-    fotos: [
-      { id: "01", w: 360, h: 640 },
-      { id: "02", w: 360, h: 640 },
-      { id: "03", w: 360, h: 640 },
-      { id: "04", w: 360, h: 640 },
-      { id: "05", w: 360, h: 640 },
-      { id: "06", w: 360, h: 640 },
-    ],
-  },
-  {
-    titulo: "Aventura en las montañas",
-    fecha: "Julio 2023",
-    frase: "Caminatas, miradores y energía de sobra para disfrutar el paisaje.",
-    fotos: [
-      { id: "07", w: 360, h: 640 },
-      { id: "08", w: 360, h: 640 },
-      { id: "09", w: 360, h: 640 },
-      { id: "10", w: 360, h: 640 },
-      { id: "11", w: 360, h: 640 },
-      { id: "12", w: 360, h: 640 },
-      { id: "13", w: 360, h: 640 },
-      { id: "14", w: 360, h: 640 },
-      { id: "15", w: 360, h: 640 },
-      { id: "16", w: 360, h: 640 },
-      { id: "17", w: 360, h: 640 },
-      { id: "18", w: 360, h: 640 },
-    ],
-  },
-  {
-    titulo: "Entre risas y cafés",
-    fecha: "Septiembre – Noviembre 2023",
-    frase: "Los planes cotidianos que se disfrutan por la buena compañía.",
-    fotos: [
-      { id: "19", w: 360, h: 640 },
-      { id: "20", w: 360, h: 640 },
-      { id: "21", w: 360, h: 640 },
-      { id: "22", w: 640, h: 360 },
-      { id: "23", w: 360, h: 640 },
-      { id: "24", w: 640, h: 360 },
-      { id: "25", w: 360, h: 640 },
-    ],
-  },
-  {
-    titulo: "Noches iluminadas",
-    fecha: "Diciembre 2023",
-    frase: "Luces de temporada, paseos nocturnos y excelente vibra.",
-    fotos: [
-      { id: "26", w: 640, h: 360 },
-      { id: "27", w: 640, h: 360 },
-      { id: "28", w: 360, h: 640 },
-      { id: "29", w: 360, h: 640 },
-      { id: "30", w: 640, h: 360 },
-      { id: "31", w: 640, h: 360 },
-      { id: "32", w: 640, h: 360 },
-    ],
-  },
-  {
-    titulo: "Más capítulos por venir",
-    fecha: "2024 – 2026",
-    frase: "Que sigan llegando grandes experiencias y motivos para celebrar.",
-    fotos: [
-      { id: "33", w: 360, h: 640 },
-      { id: "34", w: 360, h: 640 },
-      { id: "35", w: 360, h: 640 },
-      { id: "36", w: 360, h: 640 },
-      { id: "37", w: 360, h: 640 },
-      { id: "38", w: 480, h: 640 },
-      { id: "39", w: 640, h: 296 },
-    ],
+    titulo: "Fotos para celebrar a Mary",
+    fecha: "Hoy es tu cumpleaños",
+    frase: "Nueve momentos para celebrar tu día y todo lo bueno que compartes.",
+    fotos: FOTOS_MARY.map((foto) => ({
+      id: foto.id,
+      src: foto.src,
+      thumb: foto.thumb,
+      w: foto.w,
+      h: foto.h,
+      orientacion: foto.orientacion,
+      titulo: foto.titulo,
+      etiqueta: foto.etiqueta,
+      pie: foto.pie,
+    })),
   },
 ];
 
@@ -247,4 +176,4 @@ export const PASTEL_CONFIG = {
     "Que disfrutes muchísimo tu día, rodeada de buena energía y de todo lo que te hace feliz. ¡Muy feliz cumpleaños!",
 } as const;
 
-export const TEXTO_PIE = `Hecho con mucho aprecio para celebrar el cumpleaños de ${NOMBRE_FESTEJADA} ✨`;
+export const TEXTO_PIE = `Hecho con mucho aprecio para celebrar que hoy es el cumpleaños de ${NOMBRE_FESTEJADA} ✨`;

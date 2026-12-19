@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { recurso } from "../utils/ruta";
 import type { FotoAlbum } from "../types";
 
 /** Miniatura del álbum con marco amatista nocturno y carga suave */
@@ -28,7 +27,7 @@ export function Miniatura({
       style={{ aspectRatio: `${foto.w} / ${foto.h}` }}
     >
       <img
-        src={recurso(`album/thumbs/${foto.id}.webp`)}
+        src={foto.thumb}
         width={foto.w}
         height={foto.h}
         alt=""
@@ -36,8 +35,8 @@ export function Miniatura({
         decoding="async"
         onLoad={() => setCargada(true)}
         className={`h-full w-full object-cover transition-opacity duration-500 ${
-          cargada ? "opacity-100" : "opacity-0"
-        }`}
+          foto.orientacion === "vertical" ? "object-[50%_22%]" : "object-center"
+        } ${cargada ? "opacity-100" : "opacity-0"}`}
       />
     </motion.button>
   );

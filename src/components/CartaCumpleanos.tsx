@@ -12,6 +12,7 @@ import {
   TIEMPO_POR_PARRAFO_MS,
 } from "../data/cumpleanos";
 import { BorderBeam } from "./ui/BorderBeam";
+import { ShineBorder } from "./ui/ShineBorder";
 
 /** Resalta frases clave de la carta con un subrayado amatista-champán sin cortar palabras. */
 function renderizarConDestacado(texto: string): ReactNode {
@@ -78,13 +79,14 @@ export function CartaCumpleanos({
 
   return (
     <section id="seccion-mensaje" className="py-6 sm:py-10">
-      <motion.article
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="tarjeta-editorial relative mx-auto max-w-2xl overflow-hidden rounded-3xl p-6 transition hover:border-violet-300/40 sm:p-9 md:p-11"
-      >
-        <BorderBeam size={110} duration={10} colorFrom="#A78BFA" colorTo="#F5C451" />
+      <ShineBorder className="mx-auto max-w-2xl rounded-3xl p-px">
+        <motion.article
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="tarjeta-editorial relative overflow-hidden rounded-[calc(1.5rem-1px)] p-6 transition hover:border-violet-300/40 sm:p-9 md:p-11"
+        >
+          <BorderBeam size={110} duration={10} colorFrom="#A78BFA" colorTo="#F5C451" />
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
@@ -142,7 +144,8 @@ export function CartaCumpleanos({
             )}
           </div>
         )}
-      </motion.article>
+        </motion.article>
+      </ShineBorder>
     </section>
   );
 }

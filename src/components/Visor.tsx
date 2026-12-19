@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { FOTOS_PLANAS } from "../data/cumpleanos";
 import type { FotoPlana } from "../types";
 import { useAtraparFoco } from "../hooks/useAtraparFoco";
-import { recurso } from "../utils/ruta";
 
 /** Imagen grande del visor: usa la miniatura como base difuminada mientras carga la versión completa. */
 function ImagenVisor({ foto }: { foto: FotoPlana }) {
@@ -12,14 +11,16 @@ function ImagenVisor({ foto }: { foto: FotoPlana }) {
   return (
     <div className="relative flex h-full w-full items-center justify-center">
       <img
-        src={recurso(`album/thumbs/${foto.id}.webp`)}
+        src={foto.thumb}
         alt=""
         aria-hidden
         className="absolute max-h-full max-w-full rounded-lg object-contain blur-sm"
       />
       <img
-        src={recurso(`album/${foto.id}.webp`)}
-        alt={foto.nota ?? `${foto.capitulo}, ${foto.fecha}`}
+        src={foto.src}
+        alt={foto.titulo}
+        width={foto.w}
+        height={foto.h}
         onLoad={() => setCargada(true)}
         draggable={false}
         className={`relative max-h-full max-w-full rounded-lg object-contain shadow-2xl shadow-black/75 transition-opacity duration-500 ${
@@ -64,7 +65,7 @@ export function Visor({
   useEffect(() => {
     [(indice + 1) % total, (indice - 1 + total) % total].forEach((i) => {
       const img = new Image();
-      img.src = recurso(`album/${FOTOS_PLANAS[i].id}.webp`);
+      img.src = FOTOS_PLANAS[i].src;
     });
   }, [indice, total]);
 
@@ -124,11 +125,9 @@ export function Visor({
       </div>
 
       <div className="mx-auto w-full max-w-xl px-6 py-4 text-center">
-        <p className="text-xs tracking-[0.2em] text-[#F5C451] uppercase">{foto.fecha}</p>
-        <p className="fuente-serif mt-0.5 text-lg text-[#F5F2FF] sm:text-xl">{foto.capitulo}</p>
-        {foto.nota && (
-          <p className="fuente-manuscrita mt-1 text-xl text-[#DDD6FE] sm:text-2xl">{foto.nota}</p>
-        )}
+        <p className="text-xs tracking-[0.2em] text-[#F5C451] uppercase">{foto.etiqueta}</p>
+        <p className="fuente-serif mt-0.5 text-lg text-[#F5F2FF] sm:text-xl">{foto.titulo}</p>
+        <p className="mt-1 text-sm leading-relaxed text-[#C4B9DB]">{foto.pie}</p>
       </div>
     </motion.div>
   );

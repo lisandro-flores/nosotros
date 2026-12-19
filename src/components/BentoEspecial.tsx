@@ -13,7 +13,9 @@ import {
 import type { CualidadEspecial, IconoCualidad } from "../types";
 import { Aparecer } from "./Aparecer";
 import { BorderBeam } from "./ui/BorderBeam";
+import { GlareHover } from "./ui/GlareHover";
 import { MagicCard } from "./ui/MagicCard";
+import { ShineBorder } from "./ui/ShineBorder";
 
 const ICONOS: Record<IconoCualidad, typeof Sun> = {
   sun: Sun,
@@ -86,86 +88,91 @@ export function BentoEspecial({
               delay={idx * 50}
               className={`min-w-0 ${esPrimeraDestacada ? "sm:col-span-2 lg:col-span-2" : ""}`}
             >
-              <MagicCard
-                className={`h-full min-w-0 bg-[#150E22]/88 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5 ${
-                  esSegundaDestacada
-                    ? "border-violet-300/30 shadow-lg shadow-black/35"
-                    : "shadow-md shadow-black/30"
-                }`}
-              >
-                <article className="flex h-full min-w-0 flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${estilos.iconoBox}`}
-                      >
-                        <Icono className="h-5 w-5" aria-hidden />
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase ${estilos.badge}`}
-                      >
-                        {item.etiqueta}
-                      </span>
-                    </div>
+              <GlareHover className="h-full rounded-2xl" color="#FDE68A" opacity={0.16}>
+                <MagicCard
+                  className={`h-full min-w-0 bg-[#150E22]/88 backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5 ${
+                    esSegundaDestacada
+                      ? "border-violet-300/30 shadow-lg shadow-black/35"
+                      : "shadow-md shadow-black/30"
+                  }`}
+                >
+                  <article className="flex h-full min-w-0 flex-col justify-between p-6">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${estilos.iconoBox}`}
+                        >
+                          <Icono className="h-5 w-5" aria-hidden />
+                        </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wider uppercase ${estilos.badge}`}
+                        >
+                          {item.etiqueta}
+                        </span>
+                      </div>
 
-                    <h3 className="fuente-serif mt-4 text-xl font-bold text-[#F5F2FF]">
-                      {item.titulo}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#C4B9DB] sm:text-[0.95rem]">
-                      {item.descripcion}
-                    </p>
-                  </div>
-                </article>
-              </MagicCard>
+                      <h3 className="fuente-serif mt-4 text-xl font-bold text-[#F5F2FF]">
+                        {item.titulo}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#C4B9DB] sm:text-[0.95rem]">
+                        {item.descripcion}
+                      </p>
+                    </div>
+                  </article>
+                </MagicCard>
+              </GlareHover>
             </Aparecer>
           );
         })}
 
         {/* 6ª tarjeta interactiva: Deseo sorpresa */}
         <Aparecer delay={260} className="min-w-0 sm:col-span-2 lg:col-span-3">
-          <div className="relative overflow-hidden rounded-2xl border border-violet-300/25 bg-gradient-to-br from-[#1F1436] via-[#150E22] to-[#231538] p-6 text-[#F5F2FF] shadow-xl shadow-black/45 backdrop-blur-xl sm:p-7">
-            <BorderBeam size={95} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
-            <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3 py-1 text-xs font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase">
-                    <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
-                    {DESEO_TARJETA_TITULO}
-                  </span>
-                  <span className="text-xs text-[#A79AC2] tabular-nums">
-                    {indiceDeseo + 1} / {totalDeseos}
-                  </span>
-                </div>
+          <ShineBorder className="rounded-2xl p-px">
+            <GlareHover className="rounded-[calc(1rem-1px)]" color="#FDE68A" opacity={0.14}>
+              <div className="relative overflow-hidden rounded-[calc(1rem-1px)] border border-violet-300/25 bg-gradient-to-br from-[#1F1436] via-[#150E22] to-[#231538] p-6 text-[#F5F2FF] shadow-xl shadow-black/45 backdrop-blur-xl sm:p-7">
+                <BorderBeam size={95} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
+                <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3 py-1 text-xs font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase">
+                        <Sparkles className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
+                        {DESEO_TARJETA_TITULO}
+                      </span>
+                      <span className="text-xs text-[#A79AC2] tabular-nums">
+                        {indiceDeseo + 1} / {totalDeseos}
+                      </span>
+                    </div>
 
-                <div className="mt-3 min-h-[3.4rem]">
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={indiceDeseo}
-                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                      transition={{
-                        duration: reduceMotion ? 0.15 : 0.25,
-                        ease: "easeOut",
-                      }}
-                      className="fuente-serif text-lg leading-relaxed text-[#F5F2FF] sm:text-xl"
-                    >
-                      “{DESEOS_SORPRESA[indiceDeseo]}”
-                    </motion.p>
-                  </AnimatePresence>
+                    <div className="mt-3 min-h-[3.4rem]">
+                      <AnimatePresence mode="wait">
+                        <motion.p
+                          key={indiceDeseo}
+                          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                          transition={{
+                            duration: reduceMotion ? 0.15 : 0.25,
+                            ease: "easeOut",
+                          }}
+                          className="fuente-serif text-lg leading-relaxed text-[#F5F2FF] sm:text-xl"
+                        >
+                          “{DESEOS_SORPRESA[indiceDeseo]}”
+                        </motion.p>
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={rotarDeseo}
+                    className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F5C451] px-5 py-2.5 text-xs font-semibold text-[#0B0714] shadow-md shadow-black/35 transition hover:bg-[#FDE68A] active:scale-95 touch-manipulation sm:text-sm"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden />
+                    <span>{DESEO_TARJETA_BOTON}</span>
+                  </button>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={rotarDeseo}
-                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F5C451] px-5 py-2.5 text-xs font-semibold text-[#0B0714] shadow-md shadow-black/35 transition hover:bg-[#FDE68A] active:scale-95 touch-manipulation sm:text-sm"
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden />
-                <span>{DESEO_TARJETA_BOTON}</span>
-              </button>
-            </div>
-          </div>
+            </GlareHover>
+          </ShineBorder>
         </Aparecer>
       </div>
     </section>

@@ -10,6 +10,7 @@ import {
   DURACION_TRANSICION_MS,
   FIRMA_AUTOR,
   FOTOS_PLANAS,
+  FRASES_ROTATIVAS_HOY,
   FRASES_DESTACADAS,
   PASTEL_CONFIG,
   PAUSA_EN_CADA_FOTO_MS,
@@ -25,11 +26,12 @@ import {
   VELOCIDAD_AUTOSCROLL_PX_SEG,
 } from "../data/cumpleanos";
 import { recurso } from "../utils/ruta";
+import { FOTOS_MARY } from "../data/maryFotos";
 
 describe("Verificación de datos e integridad de la propuesta de cumpleaños", () => {
   it("La función recurso resuelve rutas relativas con base", () => {
-    expect(recurso("foto1.webp")).toBe(`${import.meta.env.BASE_URL}foto1.webp`);
-    expect(recurso("/album/01.webp")).toBe(`${import.meta.env.BASE_URL}album/01.webp`);
+    expect(recurso("mary/01.webp")).toBe(`${import.meta.env.BASE_URL}mary/01.webp`);
+    expect(recurso("/mary/01.webp")).toBe(`${import.meta.env.BASE_URL}mary/01.webp`);
   });
 
   it("La portada, el prólogo y la carta tienen textos válidos y frases destacadas reales", () => {
@@ -38,6 +40,8 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
     expect(TEXTO_BOTON_RECORRIDO.length).toBeGreaterThan(5);
     expect(TEXTO_BOTON_SALTAR_INTRO.length).toBeGreaterThan(2);
     expect(TEXTO_PROLOGO_TRANSICION.length).toBeGreaterThan(15);
+    expect(FRASES_ROTATIVAS_HOY.length).toBeGreaterThanOrEqual(4);
+    expect(FRASES_ROTATIVAS_HOY.every((frase) => frase.trim().length > 0)).toBe(true);
     expect(CARTA_SALUDO.length).toBeGreaterThan(0);
     expect(CARTA_PARRAFOS.length).toBeGreaterThanOrEqual(3);
     expect(FIRMA_AUTOR.length).toBeGreaterThan(0);
@@ -70,28 +74,33 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
     }
   });
 
-  it("Los recuerdos destacados y el álbum de 39 fotos tienen integridad completa", () => {
+  it("Los recuerdos destacados y el álbum de Mary tienen integridad completa", () => {
     expect(RECUERDOS.length).toBe(4);
     for (const r of RECUERDOS) {
-      expect(r.src).toContain(".webp");
+      expect(r.src).toContain("/mary/");
       expect(r.fecha.length).toBeGreaterThan(0);
+      expect(r.etiqueta.length).toBeGreaterThan(0);
       expect(r.titulo.length).toBeGreaterThan(0);
       expect(r.pie.length).toBeGreaterThan(0);
     }
 
-    expect(ALBUM.length).toBe(5);
-    expect(FOTOS_PLANAS.length).toBe(39);
+    expect(ALBUM.length).toBe(1);
+    expect(FOTOS_PLANAS.length).toBe(9);
     for (const f of FOTOS_PLANAS) {
       expect(f.id.length).toBeGreaterThan(0);
       expect(f.capitulo.length).toBeGreaterThan(0);
       expect(f.frase.length).toBeGreaterThan(0);
+      expect(f.src).toContain("/mary/");
+      expect(f.thumb).toContain("/mary/thumbs/");
     }
+    expect(FOTOS_PLANAS.map((foto) => foto.src)).toEqual(FOTOS_MARY.map((foto) => foto.src));
   });
 
   it("Regresión anti-romance: ningún texto contiene referencias románticas o corazones", () => {
     const todoElCopy = [
       TITULO_PORTADA,
       SUBTITULO_PORTADA,
+      ...FRASES_ROTATIVAS_HOY,
       TEXTO_BOTON_RECORRIDO,
       TEXTO_BOTON_SALTAR_INTRO,
       TEXTO_PROLOGO_TRANSICION,
@@ -100,8 +109,9 @@ describe("Verificación de datos e integridad de la propuesta de cumpleaños", (
       CARTA_DESPEDIDA,
       ...CUALIDADES_ESPECIALES.flatMap((c) => [c.etiqueta, c.titulo, c.descripcion]),
       ...DESEOS_SORPRESA,
-      ...RECUERDOS.flatMap((r) => [r.titulo, r.pie]),
+      ...RECUERDOS.flatMap((r) => [r.etiqueta, r.titulo, r.pie]),
       ...ALBUM.flatMap((a) => [a.titulo, a.frase]),
+      ...FOTOS_MARY.flatMap((foto) => [foto.titulo, foto.etiqueta, foto.pie]),
       PASTEL_CONFIG.titulo,
       PASTEL_CONFIG.subtitulo,
       PASTEL_CONFIG.brindisTitulo,

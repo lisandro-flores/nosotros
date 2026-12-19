@@ -4,6 +4,8 @@ import { Cake, Camera, Flame, PartyPopper, RotateCcw, Sparkles } from "lucide-re
 import { FOTOS_PLANAS, PASTEL_CONFIG } from "../data/cumpleanos";
 import { Aparecer } from "./Aparecer";
 import { BorderBeam } from "./ui/BorderBeam";
+import { LightRays } from "./ui/LightRays";
+import { ShineBorder } from "./ui/ShineBorder";
 
 const TOTAL_VELAS = 3;
 
@@ -83,11 +85,20 @@ export function PastelInteractivo({
     <section
       id="seccion-deseo"
       data-parada-climax
-      className="flex min-h-[min(85dvh,680px)] flex-col items-center justify-center py-10"
+      className="relative isolate flex min-h-[min(85dvh,680px)] flex-col items-center justify-center overflow-hidden py-10"
     >
-      <Aparecer className="w-full">
-        <div className="tarjeta-editorial relative mx-auto max-w-2xl overflow-hidden rounded-3xl p-6 text-center sm:p-10">
-          <BorderBeam size={115} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
+      {todasApagadas && (
+        <LightRays
+          count={5}
+          color="rgba(245, 196, 81, 0.2)"
+          speed={18}
+          className="z-0"
+        />
+      )}
+      <Aparecer className="relative z-10 w-full">
+        <ShineBorder className="mx-auto max-w-2xl rounded-3xl p-px">
+          <div className="tarjeta-editorial relative overflow-hidden rounded-[calc(1.5rem-1px)] p-6 text-center sm:p-10">
+            <BorderBeam size={115} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
             <Cake className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
@@ -314,7 +325,8 @@ export function PastelInteractivo({
               )}
             </AnimatePresence>
           </div>
-        </div>
+          </div>
+        </ShineBorder>
       </Aparecer>
     </section>
   );

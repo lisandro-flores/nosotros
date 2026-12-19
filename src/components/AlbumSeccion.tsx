@@ -9,6 +9,8 @@ import {
 } from "../data/cumpleanos";
 import { Aparecer } from "./Aparecer";
 import { Miniatura } from "./Miniatura";
+import { BlurFade } from "./ui/BlurFade";
+import { GlareHover } from "./ui/GlareHover";
 
 /** Álbum completo por capítulos en paleta amatista nocturna */
 export function AlbumSeccion({
@@ -59,13 +61,15 @@ export function AlbumSeccion({
 
             <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 md:columns-4 lg:gap-5">
               {cap.fotos.map((foto, i) => (
-                <Aparecer key={foto.id} delay={(i % 2) * 80} className="mb-3 break-inside-avoid sm:mb-4">
-                  <Miniatura
-                    foto={foto}
-                    etiqueta={`Ver foto ${foto.id} de ${cap.titulo}`}
-                    onAbrir={() => onAbrir(INICIO_CAPITULO[c] + i)}
-                  />
-                </Aparecer>
+                <BlurFade key={foto.id} inView className="mb-3 break-inside-avoid sm:mb-4">
+                  <GlareHover className="rounded-xl" color="#FDE68A" opacity={0.2}>
+                    <Miniatura
+                      foto={foto}
+                      etiqueta={`Ver foto ${foto.id}: ${foto.titulo}`}
+                      onAbrir={() => onAbrir(INICIO_CAPITULO[c] + i)}
+                    />
+                  </GlareHover>
+                </BlurFade>
               ))}
             </div>
           </div>

@@ -8,6 +8,7 @@ import {
   MODO_AUTOMATICO_INICIAL,
   PAUSA_EN_CADA_FOTO_MS,
   TEXTO_PIE,
+  FRASES_ROTATIVAS_HOY,
   TIEMPO_LECTURA_FIRMA_MS,
   TITULO_PORTADA,
   VELOCIDAD_AUTOSCROLL_PX_SEG,
@@ -26,11 +27,15 @@ import { OverlayCumpleanos } from "./components/OverlayCumpleanos";
 import { BarraCumpleanos } from "./components/BarraCumpleanos";
 import { CartaCumpleanos } from "./components/CartaCumpleanos";
 import { BentoEspecial } from "./components/BentoEspecial";
-import { RecuerdosCumpleanos } from "./components/RecuerdosCumpleanos";
+import { GaleriaMaryMCP } from "./components/GaleriaMaryMCP";
 import { PastelInteractivo } from "./components/PastelInteractivo";
 import { AlbumSeccion } from "./components/AlbumSeccion";
 import { Visor } from "./components/Visor";
 import { AuroraText } from "./components/ui/AuroraText";
+import { LightRays } from "./components/ui/LightRays";
+import { ScrollProgress } from "./components/ui/ScrollProgress";
+import { SparklesText } from "./components/ui/SparklesText";
+import { WordRotate } from "./components/ui/WordRotate";
 
 function esPreviewRecorrido(): boolean {
   if (typeof window === "undefined") return false;
@@ -341,6 +346,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#F5F2FF] antialiased">
         <DestellosDeFondo count={16} />
+        {abierto && <ScrollProgress className="z-[60]" />}
 
         <BarraCumpleanos
           abierto={abierto}
@@ -363,13 +369,20 @@ export default function App() {
             vista === "album" ? "max-w-6xl" : "max-w-4xl"
           } ${abierto ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
         >
-          {vista === "celebracion" ? (
-            <>
+          <LightRays count={6} color="rgba(167, 139, 250, 0.12)" className="z-0 opacity-60" />
+          <div className="relative z-10">
+            {vista === "celebracion" ? (
+              <>
               {/* Cabecera compacta del recorrido con el único <h1> de la vista */}
               <header className="mx-auto max-w-2xl pt-2 pb-2 text-center">
                 <h1 className="fuente-serif text-2xl leading-tight font-bold tracking-tight text-[#F5F2FF] sm:text-4xl">
-                  <AuroraText>{TITULO_PORTADA}</AuroraText>
+                  <SparklesText>
+                    <AuroraText>{TITULO_PORTADA}</AuroraText>
+                  </SparklesText>
                 </h1>
+                <p className="mt-2 text-sm text-[#DDD6FE] sm:text-base">
+                  <WordRotate words={FRASES_ROTATIVAS_HOY} />
+                </p>
               </header>
 
               <CartaCumpleanos
@@ -382,7 +395,10 @@ export default function App() {
 
               <BentoEspecial onNuevoDeseo={celebrarDeseoBento} />
 
-              <RecuerdosCumpleanos onAbrirAlbum={() => cambiarVista("album")} />
+              <GaleriaMaryMCP
+                onAbrirFoto={(indice) => setVisor(indice)}
+                onAbrirAlbum={() => cambiarVista("album")}
+              />
 
               <PastelInteractivo
                 key={clavePastel}
@@ -391,14 +407,15 @@ export default function App() {
                 onAbrirAlbum={() => cambiarVista("album")}
                 onReiniciar={reiniciarRecorrido}
               />
-            </>
-          ) : (
-            <AlbumSeccion onAbrir={setVisor} onVolver={() => cambiarVista("celebracion")} />
-          )}
+              </>
+            ) : (
+              <AlbumSeccion onAbrir={setVisor} onVolver={() => cambiarVista("celebracion")} />
+            )}
 
-          <footer className="mt-8 border-t border-violet-300/15 pt-6 text-center text-xs text-[#A79AC2]">
-            {TEXTO_PIE}
-          </footer>
+            <footer className="mt-8 border-t border-violet-300/15 pt-6 text-center text-xs text-[#A79AC2]">
+              {TEXTO_PIE}
+            </footer>
+          </div>
         </main>
 
         {overlayMontado && (

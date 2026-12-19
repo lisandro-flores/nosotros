@@ -20,14 +20,21 @@ export interface CualidadEspecial {
 export interface Recuerdo {
   src: string;
   fecha: string;
+  etiqueta: string;
   titulo: string;
   pie: string;
 }
 
 export interface FotoAlbum {
   id: string;
+  src: string;
+  thumb: string;
   w: number;
   h: number;
+  orientacion: "vertical" | "horizontal";
+  titulo: string;
+  etiqueta: string;
+  pie: string;
   nota?: string;
 }
 

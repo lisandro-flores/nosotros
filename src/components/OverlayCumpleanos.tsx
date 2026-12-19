@@ -1,4 +1,4 @@
-import { Cake, Play, Sparkles } from "lucide-react";
+import { Play, Sparkles } from "lucide-react";
 import {
   DURACION_FADE_OVERLAY_MS,
   ETIQUETA_PORTADA,
@@ -8,10 +8,17 @@ import {
   TEXTO_PROLOGO_TRANSICION,
   TITULO_PORTADA,
 } from "../data/cumpleanos";
+import { FOTOS_MARY } from "../data/maryFotos";
 import type { Fase } from "../types";
+import { Backlight } from "./ui/Backlight";
 import { DestellosDeFondo } from "./DestellosDeFondo";
 import { AuroraText } from "./ui/AuroraText";
+import { LightRays } from "./ui/LightRays";
+import { Meteors } from "./ui/Meteors";
+import { ShineBorder } from "./ui/ShineBorder";
 import { ShimmerButton } from "./ui/ShimmerButton";
+import { SparklesText } from "./ui/SparklesText";
+import { SpinningText } from "./ui/SpinningText";
 
 /**
  * ✨ OVERLAY DE APERTURA Y TRANSICIÓN CINEMATOGRÁFICA (FASES 1 → 2 → 3)
@@ -40,6 +47,8 @@ export function OverlayCumpleanos({
       }`}
     >
       <DestellosDeFondo count={14} />
+      <LightRays count={7} color="rgba(167, 139, 250, 0.18)" className="z-0" />
+      <Meteors number={10} className="z-0" />
 
       <div
         aria-hidden
@@ -48,14 +57,34 @@ export function OverlayCumpleanos({
 
       {/* Fase 1: bienvenida */}
       <div
-        className={`relative mx-auto flex max-w-xl flex-col items-center transition-all duration-700 ease-out ${
+        className={`relative z-10 mx-auto flex max-w-xl flex-col items-center transition-all duration-700 ease-out ${
           fase === "bloqueado"
             ? "scale-100 opacity-100"
             : "pointer-events-none scale-95 opacity-0"
         }`}
       >
-        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-violet-300/30 bg-[#1B1130]/90 shadow-[0_0_32px_rgba(139,92,246,0.32)] backdrop-blur-xl">
-          <Cake className="h-9 w-9 text-[#F5C451]" aria-hidden />
+        <div className="relative mb-8 flex h-32 w-32 items-center justify-center">
+          <Backlight className="-inset-8 opacity-45">
+            <circle cx="200" cy="100" r="52" fill="#A78BFA" />
+          </Backlight>
+          <ShineBorder className="relative z-10 h-24 w-24 rounded-full border border-violet-300/30 bg-[#1B1130] p-1 shadow-[0_0_32px_rgba(139,92,246,0.32)]">
+            <div className="h-full w-full overflow-hidden rounded-full">
+              <img
+                src={FOTOS_MARY[0].src}
+                alt="Retrato de Mary"
+                width={FOTOS_MARY[0].w}
+                height={FOTOS_MARY[0].h}
+                className="h-full w-full object-cover object-[50%_20%]"
+              />
+            </div>
+          </ShineBorder>
+          <SpinningText
+            duration={28}
+            radius={59}
+            className="absolute inset-0 z-20 size-32"
+          >
+            {"✦ HOY ES TU CUMPLEAÑOS · MARY · "}
+          </SpinningText>
         </div>
 
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-300/25 bg-white/[0.05] px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-[#DDD6FE] uppercase backdrop-blur-md">
@@ -64,7 +93,9 @@ export function OverlayCumpleanos({
         </div>
 
         <p className="fuente-serif text-4xl leading-[1.12] font-bold tracking-tight text-[#F5F2FF] sm:text-5xl md:text-6xl">
-          <AuroraText>{TITULO_PORTADA}</AuroraText>
+          <SparklesText>
+            <AuroraText>{TITULO_PORTADA}</AuroraText>
+          </SparklesText>
         </p>
 
         <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-[#C4B9DB] sm:text-lg">
