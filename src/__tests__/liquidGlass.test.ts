@@ -13,20 +13,14 @@ import {
 const css = readFileSync(resolve("src/styles/liquidGlass.css"), "utf8");
 const animationsCss = readFileSync(resolve("src/styles/animations.css"), "utf8");
 const html = readFileSync(resolve("index.html"), "utf8");
-const archivosActivos = [
+const vistasActivas = [
   "src/App.tsx",
-  "src/components/BarraCumpleanos.tsx",
-  "src/components/OverlayCumpleanos.tsx",
-  "src/components/Visor.tsx",
-  "src/components/GaleriaMaryMCP.tsx",
-  "src/components/BentoEspecial.tsx",
-  "src/components/CartaCumpleanos.tsx",
-  "src/components/MazoFotosMary.tsx",
-  "src/components/PastelInteractivo.tsx",
-  "src/components/AlbumSeccion.tsx",
+  "src/components/ExperienciaEfimera.tsx",
+  "src/components/EscenaRetratoCine.tsx",
+  "src/components/VelasEfimeras.tsx",
 ] as const;
 
-function leerFuenteActiva(ruta: (typeof archivosActivos)[number]): string {
+function leerFuenteActiva(ruta: string): string {
   return readFileSync(resolve(ruta), "utf8");
 }
 
@@ -40,11 +34,17 @@ function reglasDe(texto: string): Regla[] {
 }
 
 describe("Sistema Soft Liquid Glass (Amatista Nocturna)", () => {
-  it("no usa Backlight ni refracción SVG en componentes activos", () => {
-    for (const ruta of archivosActivos) {
+  it("no usa Backlight ni refracción SVG en vistas activas", () => {
+    for (const ruta of vistasActivas) {
       const fuente = leerFuenteActiva(ruta);
       expect(fuente, ruta).not.toContain("Backlight");
       expect(fuente, ruta).not.toContain("filter: url(#");
+    }
+  });
+
+  it("no usa utilidades sueltas de blur en las vistas activas", () => {
+    for (const ruta of vistasActivas) {
+      expect(leerFuenteActiva(ruta), ruta).not.toContain("backdrop-blur-");
     }
   });
 
@@ -61,37 +61,27 @@ describe("Sistema Soft Liquid Glass (Amatista Nocturna)", () => {
     );
   });
 
-  it("reserva surface-glass para la capa funcional y no deja blur residual", () => {
+  it("reserva surface-glass para el telón, los controles y el retrato", () => {
     for (const ruta of [
-      "src/components/BarraCumpleanos.tsx",
-      "src/components/OverlayCumpleanos.tsx",
-      "src/components/Visor.tsx",
+      "src/components/ExperienciaEfimera.tsx",
+      "src/components/EscenaRetratoCine.tsx",
     ] as const) {
-      const fuente = leerFuenteActiva(ruta);
-      expect(fuente, ruta).toContain("surface-glass");
-      expect(fuente, ruta).not.toContain("backdrop-blur-");
+      expect(leerFuenteActiva(ruta), ruta).toContain("surface-glass");
     }
   });
 
-  it("mantiene sólidas las tarjetas de contenido sin utilidades de blur", () => {
-    for (const ruta of [
-      "src/components/CartaCumpleanos.tsx",
-      "src/components/BentoEspecial.tsx",
-      "src/components/GaleriaMaryMCP.tsx",
-      "src/components/MazoFotosMary.tsx",
-      "src/components/AlbumSeccion.tsx",
-      "src/components/PastelInteractivo.tsx",
-    ] as const) {
-      const fuente = leerFuenteActiva(ruta);
-      expect(fuente, ruta).toContain("surface-solid");
-      expect(fuente, ruta).not.toContain("backdrop-blur-");
-    }
+  it("monta el motor de audio y las escenas dentro del escenario fijo", () => {
+    const experiencia = leerFuenteActiva("src/components/ExperienciaEfimera.tsx");
+    expect(experiencia).toContain("useAudioCine");
+    expect(experiencia).toContain("ESCENAS_CINE");
+    expect(experiencia).toContain("h-dvh");
+    expect(experiencia).toContain("overflow-hidden");
   });
 
-  it("monta una sola preferencia de nivel de animación en App", () => {
-    expect(leerFuenteActiva("src/App.tsx")).toMatch(
-      /const\s+\{\s*nivel:\s*nivelAnimacion,\s*cambiarNivel:\s*cambiarNivelAnimacion\s*\}\s*=\s*useNivelAnimacion\(\)/,
-    );
+  it("monta el nivel de animación y la experiencia efímera en App", () => {
+    const app = leerFuenteActiva("src/App.tsx");
+    expect(app).toContain("useNivelAnimacion");
+    expect(app).toContain("ExperienciaEfimera");
   });
 
   it("define los tokens de radios, superficie sólida y vidrio con opacidad >= 0.84", () => {
