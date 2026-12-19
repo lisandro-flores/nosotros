@@ -1,12 +1,12 @@
 import { recurso } from "../utils/ruta";
+import contenidoMary, { type EscenaContenidoMary } from "./contenidoMary";
 
 /**
  * Banda sonora del cortometraje efímero. La pista ya vive en /public.
  */
 export const AUDIO_CINE = {
   src: recurso("noche-de-brujas.mp3"),
-  titulo: "Noche de brujas",
-  artista: "José Madero",
+  ...contenidoMary.bandaSonora,
   duracionSeg: 268,
   volumenObjetivo: 0.78,
   fadeInMs: 2200,
@@ -71,155 +71,129 @@ export type EscenaCine =
       fotoFondoIndex?: number;
     };
 
+export const PERSONALIZACION_CINE = contenidoMary.personalizacion;
+export const INTERFAZ_CINE = contenidoMary.interfaz;
+
 /** Cartel que antecede a la proyección: invita a subir el volumen y a pulsar reproducir. */
-export const TELON_INICIAL = {
-  etiqueta: "",
-  titulo: "Para Mary, en su día",
-  subtitulo: "Un momento breve hecho de fotos, música y buenos deseos para hoy.",
-  indicacionAudio: "Sube el volumen · Noche de brujas — José Madero",
-  textoBoton: "Reproducir",
-} as const;
+export const TELON_INICIAL = contenidoMary.telonInicial;
 
 /**
  * 16 escenas, ~110 s. Tono festivo, cálido y sobrio: celebramos que hoy es el
  * cumpleaños de Mary, sin romance y sin lenguaje de sitio web.
  */
-export const ESCENAS_CINE: EscenaCine[] = [
-  {
-    id: "01-apertura",
-    tipo: "apertura",
-    duracionMs: 6500,
-    etiqueta: "",
-    lineaPrincipal: "Hoy celebramos a Mary",
-    lineaSecundaria: "Risas, recuerdos y los mejores deseos para tu nuevo año.",
-    fotoFondoIndex: 0,
-  },
-  {
-    id: "02-verso-uno",
-    tipo: "verso",
-    duracionMs: 7500,
-    texto:
-      "Si hay algo que se agradece hoy es tu forma de estar: sencilla, alegre y siempre lista para un plan.",
-    fraseDestacada: "Feliz cumpleaños, Mary.",
-    fotoFondoIndex: 1,
-  },
-  {
-    id: "03-verso-dos",
-    tipo: "verso",
-    duracionMs: 8000,
-    texto:
-      "Que esta noche traiga conversaciones largas, risas sin prisa y motivos nuevos para sonreír.",
-    fraseDestacada: "Por un año lleno de cosas buenas.",
-    fotoFondoIndex: 3,
-  },
-  {
-    id: "04-retrato-01",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 0,
-    kenBurns: "zoom-in",
-  },
-  {
-    id: "05-retrato-02",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 1,
-    kenBurns: "pan-left",
-  },
-  {
-    id: "06-retrato-03",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 2,
-    kenBurns: "zoom-out",
-  },
-  {
-    id: "07-retrato-04",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 3,
-    kenBurns: "pan-right",
-  },
-  {
-    id: "08-interludio",
-    tipo: "interludio",
-    duracionMs: 7500,
-    etiqueta: "Lo que celebramos hoy",
-    palabras: [
-      "Buena vibra",
-      "Risa contagiosa",
-      "Siempre auténtica",
-      "Ganas de crecer",
-      "Planes por venir",
-    ],
-    fotoFondoIndex: 5,
-  },
-  {
-    id: "09-retrato-05",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 4,
-    kenBurns: "zoom-in",
-  },
-  {
-    id: "10-retrato-06",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 5,
-    kenBurns: "pan-left",
-  },
-  {
-    id: "11-retrato-07",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 6,
-    kenBurns: "zoom-out",
-  },
-  {
-    id: "12-retrato-08",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 7,
-    kenBurns: "pan-right",
-  },
-  {
-    id: "13-retrato-09",
-    tipo: "retrato",
-    duracionMs: 6200,
-    fotoIndex: 8,
-    kenBurns: "zoom-in",
-  },
-  {
-    id: "14-dedicatoria",
-    tipo: "verso",
-    duracionMs: 8500,
-    texto:
-      "Por tu manera de hacer más ligero cualquier encuentro, por tu risa y por estar siempre con la puerta abierta. Hoy va por ti.",
-    fraseDestacada: "¡Feliz día, Mary!",
-    fotoFondoIndex: 8,
-  },
-  {
-    id: "15-deseo",
-    tipo: "deseo",
-    duracionMs: 8000,
-    etiqueta: "",
-    titulo: "Pide tu deseo",
-    instruccion: "Toma aire y sopla las velas: lo que pidas ahora mismo va en camino.",
-    celebracion: "¡Feliz cumpleaños! Que sigan los buenos momentos.",
-    fotoFondoIndex: 7,
-  },
-  {
-    id: "16-cierre",
-    tipo: "cierre",
-    duracionMs: 9500,
-    titulo: "",
-    mensaje:
-      "Gracias por hacer de este día una razón para reunirnos y celebrar. Que venga un año de salud, calma y planes bonitos.",
-    firma: "Lisandro",
-    notaEfimera: "Este instante se queda en el recuerdo.",
-    fotoFondoIndex: 0,
-  },
-];
+function campoRequerido<T>(valor: T | undefined, id: string, campo: string): T {
+  if (valor === undefined) {
+    throw new Error(`La escena "${id}" necesita el campo "${campo}" en mary-cumpleanos.json.`);
+  }
+  return valor;
+}
+
+function validarDuracion(escena: EscenaContenidoMary): number {
+  if (!Number.isFinite(escena.duracionMs) || escena.duracionMs <= 0) {
+    throw new Error(`La escena "${escena.id}" tiene una duración inválida.`);
+  }
+  return escena.duracionMs;
+}
+
+function validarIndiceFoto(escena: EscenaContenidoMary, campo: string, indice: number): number {
+  if (
+    !Number.isInteger(indice) ||
+    indice < 0 ||
+    indice >= contenidoMary.fotos.length
+  ) {
+    throw new Error(`La escena "${escena.id}" tiene un índice de foto inválido en "${campo}".`);
+  }
+  return indice;
+}
+
+function validarEfectoKenBurns(escena: EscenaContenidoMary): EfectoKenBurns {
+  switch (escena.kenBurns) {
+    case "zoom-in":
+    case "zoom-out":
+    case "pan-left":
+    case "pan-right":
+      return escena.kenBurns;
+    default:
+      throw new Error(`La escena "${escena.id}" tiene un efecto Ken Burns inválido.`);
+  }
+}
+
+function convertirEscena(escena: EscenaContenidoMary): EscenaCine {
+  const duracionMs = validarDuracion(escena);
+  const fotoFondoIndex = escena.fotoFondoIndex === undefined
+    ? undefined
+    : validarIndiceFoto(escena, "fotoFondoIndex", escena.fotoFondoIndex);
+
+  switch (escena.tipo) {
+    case "apertura":
+      return {
+        id: escena.id,
+        tipo: "apertura",
+        duracionMs,
+        etiqueta: escena.etiqueta ?? "",
+        lineaPrincipal: campoRequerido(escena.lineaPrincipal, escena.id, "lineaPrincipal"),
+        lineaSecundaria: campoRequerido(escena.lineaSecundaria, escena.id, "lineaSecundaria"),
+        fotoFondoIndex,
+      };
+    case "verso":
+      return {
+        id: escena.id,
+        tipo: "verso",
+        duracionMs,
+        etiqueta: escena.etiqueta,
+        texto: campoRequerido(escena.texto, escena.id, "texto"),
+        fraseDestacada: escena.fraseDestacada,
+        fotoFondoIndex,
+      };
+    case "retrato":
+      return {
+        id: escena.id,
+        tipo: "retrato",
+        duracionMs,
+        fotoIndex: validarIndiceFoto(
+          escena,
+          "fotoIndex",
+          campoRequerido(escena.fotoIndex, escena.id, "fotoIndex"),
+        ),
+        kenBurns: validarEfectoKenBurns(escena),
+      };
+    case "interludio":
+      return {
+        id: escena.id,
+        tipo: "interludio",
+        duracionMs,
+        etiqueta: campoRequerido(escena.etiqueta, escena.id, "etiqueta"),
+        palabras: campoRequerido(escena.palabras, escena.id, "palabras"),
+        fotoFondoIndex,
+      };
+    case "deseo":
+      return {
+        id: escena.id,
+        tipo: "deseo",
+        duracionMs,
+        etiqueta: campoRequerido(escena.etiqueta, escena.id, "etiqueta"),
+        titulo: campoRequerido(escena.titulo, escena.id, "titulo"),
+        instruccion: campoRequerido(escena.instruccion, escena.id, "instruccion"),
+        celebracion: campoRequerido(escena.celebracion, escena.id, "celebracion"),
+        fotoFondoIndex,
+      };
+    case "cierre":
+      return {
+        id: escena.id,
+        tipo: "cierre",
+        duracionMs,
+        titulo: campoRequerido(escena.titulo, escena.id, "titulo"),
+        mensaje: campoRequerido(escena.mensaje, escena.id, "mensaje"),
+        firma: campoRequerido(escena.firma, escena.id, "firma"),
+        notaEfimera: campoRequerido(escena.notaEfimera, escena.id, "notaEfimera"),
+        fotoFondoIndex,
+      };
+    default:
+      throw new Error(`La escena "${escena.id}" tiene un tipo desconocido: "${escena.tipo}".`);
+  }
+}
+
+export const ESCENAS_CINE: EscenaCine[] = contenidoMary.escenas.map(convertirEscena);
 
 export const DURACION_TOTAL_CINE_MS: number = ESCENAS_CINE.reduce(
   (acc, escena) => acc + escena.duracionMs,

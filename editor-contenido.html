@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090711" />
+    <title>Editor de contenido · Cumpleaños de Mary</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        background: #090711;
+        color: #f5f2ff;
+        font-synthesis: none;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -20%, rgb(124 58 237 / 18%), transparent 58%),
+          #090711;
+      }
+
+      main {
+        width: min(100% - 32px, 900px);
+        margin: 0 auto;
+        padding: 48px 0 64px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 12px;
+        font-family: Georgia, serif;
+        font-size: clamp(2rem, 7vw, 3.25rem);
+        line-height: 1.05;
+      }
+
+      h2 {
+        margin-bottom: 8px;
+        font-size: 1.2rem;
+      }
+
+      h3 {
+        margin-bottom: 16px;
+        color: #ddd6fe;
+        font-size: 1rem;
+      }
+
+      p {
+        color: #c4bfd2;
+        line-height: 1.6;
+      }
+
+      .intro {
+        max-width: 680px;
+        margin-bottom: 24px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      button {
+        min-height: 44px;
+        border: 1px solid rgb(196 181 253 / 30%);
+        border-radius: 999px;
+        padding: 10px 16px;
+        background: #171322;
+        color: #f5f2ff;
+        font: inherit;
+        font-weight: 650;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      button:hover {
+        background: #241a35;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid #c4b5fd;
+        outline-offset: 2px;
+      }
+
+      button.primary {
+        border-color: #a78bfa;
+        background: #6d4bb4;
+      }
+
+      .section-card,
+      .item-card,
+      .export-card {
+        margin-bottom: 16px;
+        border: 1px solid rgb(196 181 253 / 18%);
+        border-radius: 20px;
+        padding: clamp(16px, 4vw, 24px);
+        background: rgb(21 16 31 / 88%);
+        box-shadow: 0 14px 40px rgb(0 0 0 / 18%);
+      }
+
+      .section-card > h2 {
+        color: #f5f2ff;
+      }
+
+      .advanced-editor,
+      .export-details {
+        margin-bottom: 16px;
+        border: 1px solid rgb(196 181 253 / 18%);
+        border-radius: 20px;
+        padding: 0 clamp(16px, 4vw, 24px) 18px;
+        background: rgb(21 16 31 / 88%);
+        box-shadow: 0 14px 40px rgb(0 0 0 / 18%);
+      }
+
+      .advanced-editor > summary,
+      .export-details > summary {
+        display: flex;
+        min-height: 58px;
+        align-items: center;
+        color: #ddd6fe;
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .advanced-editor > summary::-webkit-details-marker,
+      .export-details > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .advanced-editor > summary::after,
+      .export-details > summary::after {
+        margin-left: auto;
+        color: #c4b5fd;
+        content: "+";
+        font-size: 1.3rem;
+      }
+
+      .advanced-editor[open] > summary::after,
+      .export-details[open] > summary::after {
+        content: "−";
+      }
+
+      .advanced-editor[open] > summary {
+        margin-bottom: 18px;
+        border-bottom: 1px solid rgb(196 181 253 / 14%);
+      }
+
+      .advanced-editor > .section-card:last-child {
+        margin-bottom: 0;
+      }
+
+      .export-details {
+        margin-top: 24px;
+        border-color: rgb(167 139 250 / 42%);
+      }
+
+      .export-content > p {
+        margin-bottom: 10px;
+      }
+
+      .fields {
+        display: grid;
+        gap: 14px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .field label {
+        color: #ddd6fe;
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid rgb(196 181 253 / 24%);
+        border-radius: 12px;
+        padding: 11px 12px;
+        background: #0e0b16;
+        color: #f5f2ff;
+        font: inherit;
+        line-height: 1.5;
+      }
+
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+
+      .item-card {
+        margin: 0;
+        padding: 16px;
+        background: #100d18;
+        box-shadow: none;
+      }
+
+      .photo-heading {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px;
+      }
+
+      .photo-thumb {
+        display: block;
+        width: 64px;
+        height: 82px;
+        border: 1px solid rgb(196 181 253 / 24%);
+        border-radius: 10px;
+        background: #090711;
+        object-fit: cover;
+      }
+
+      .photo-heading h3 {
+        overflow-wrap: anywhere;
+      }
+
+      .reorder-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .reorder-actions button {
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 0.84rem;
+      }
+
+      .reorder-actions button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .item-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .hint {
+        margin: -4px 0 0;
+        color: #a8a1b5;
+        font-size: 0.88rem;
+      }
+
+      .export-card {
+        margin-top: 28px;
+        border-color: rgb(167 139 250 / 42%);
+      }
+
+      #json-output {
+        min-height: 300px;
+        margin: 10px 0 14px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.82rem;
+        tab-size: 2;
+      }
+
+      #status {
+        min-height: 1.5em;
+        margin: 8px 0 0;
+        color: #c4b5fd;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      @media (max-width: 540px) {
+        main {
+          width: min(100% - 20px, 900px);
+          padding-top: 32px;
+        }
+
+        .actions button {
+          flex: 1 1 150px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p>EDITOR LOCAL · CUMPLEAÑOS DE MARY</p>
+        <h1>Personaliza el guion</h1>
+        <p class="intro">
+          Completa solo lo importante. Si quieres, abre la edición completa para retocar
+          frases y fotos; al final genera el JSON y pégalo aquí en el chat.
+        </p>
+        <div class="actions">
+          <button class="primary" id="generate-json" type="button">Generar JSON</button>
+          <button id="copy-json" type="button">Copiar JSON</button>
+          <button id="download-json" type="button">Descargar JSON</button>
+        </div>
+      </header>
+
+      <section id="editor" aria-label="Textos editables"></section>
+
+      <details class="export-details" id="export-details">
+        <summary>JSON para compartir</summary>
+        <div class="export-content">
+          <p>
+            Puedes copiar el contenido o descargarlo como <code>contenido-mary.json</code>.
+          </p>
+          <label class="sr-only" for="json-output">JSON generado</label>
+          <textarea id="json-output" readonly spellcheck="false"></textarea>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </details>
+    </main>
+
+    <script>
+      const DATA = {
+        "personalizacion": {
+                "nombre": "Mary",
+                "relacionConMary": "Una persona muy especial",
+                "cualidades": "Auténtica, admirable, valiosa y firme en sus metas",
+                "recuerdosEspecificos": "Girasoles de cumpleaños, noches de luces cálidas, paisajes de bosque y montaña",
+                "tonoDeseado": "emotivo, sincero y personal"
+        },
+        "telonInicial": {
+                "etiqueta": "",
+                "titulo": "Para Mary, en tu cumpleaños",
+                "subtitulo": "Un breve detalle con tus fotos, música y mis mejores deseos para hoy.",
+                "indicacionAudio": "Sube el volumen · Noche de brujas — José Madero",
+                "textoBoton": "Reproducir"
+        },
+        "bandaSonora": {
+                "titulo": "Noche de brujas",
+                "artista": "José Madero"
+        },
+        "escenas": [
+                {
+                        "id": "01-apertura",
+                        "tipo": "apertura",
+                        "duracionMs": 6500,
+                        "etiqueta": "",
+                        "lineaPrincipal": "Feliz cumpleaños, Mary",
+                        "lineaSecundaria": "Un nuevo año para ti, y todo lo bueno que mereces.",
+                        "fotoFondoIndex": 0
+                },
+                {
+                        "id": "02-verso-uno",
+                        "tipo": "verso",
+                        "duracionMs": 7500,
+                        "texto": "Eres una de las mejores personas que he conocido. Hay algo muy valioso en tu forma de ser y en todo lo que representas.",
+                        "fraseDestacada": "Me siento muy orgulloso de ti.",
+                        "fotoFondoIndex": 1
+                },
+                {
+                        "id": "03-verso-dos",
+                        "tipo": "verso",
+                        "duracionMs": 8000,
+                        "texto": "Admiro quién eres, cómo sigues adelante y la autenticidad con la que haces las cosas a tu manera.",
+                        "fraseDestacada": "Que este año te traiga calma y muchos logros.",
+                        "fotoFondoIndex": 2
+                },
+                {
+                        "id": "04-retrato-01",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 0,
+                        "kenBurns": "zoom-in"
+                },
+                {
+                        "id": "05-retrato-02",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 1,
+                        "kenBurns": "zoom-out"
+                },
+                {
+                        "id": "06-retrato-03",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 2,
+                        "kenBurns": "zoom-in"
+                },
+                {
+                        "id": "07-retrato-04",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 3,
+                        "kenBurns": "zoom-out"
+                },
+                {
+                        "id": "08-interludio",
+                        "tipo": "interludio",
+                        "duracionMs": 7500,
+                        "etiqueta": "Lo que admiro de ti",
+                        "palabras": [
+                                "Tu autenticidad",
+                                "Tu fortaleza",
+                                "Tu calma",
+                                "Tus metas",
+                                "Quién eres"
+                        ],
+                        "fotoFondoIndex": 5
+                },
+                {
+                        "id": "09-retrato-05",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 4,
+                        "kenBurns": "zoom-in"
+                },
+                {
+                        "id": "10-retrato-06",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 5,
+                        "kenBurns": "pan-right"
+                },
+                {
+                        "id": "11-retrato-07",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 6,
+                        "kenBurns": "zoom-out"
+                },
+                {
+                        "id": "12-retrato-08",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 7,
+                        "kenBurns": "zoom-in"
+                },
+                {
+                        "id": "13-retrato-09",
+                        "tipo": "retrato",
+                        "duracionMs": 6200,
+                        "fotoIndex": 8,
+                        "kenBurns": "zoom-out"
+                },
+                {
+                        "id": "14-dedicatoria",
+                        "tipo": "verso",
+                        "duracionMs": 8500,
+                        "texto": "Deseo de corazón que se cumpla todo lo que te propones, que nunca te falten motivos para sonreír y que la vida te devuelva todo lo bueno que eres.",
+                        "fraseDestacada": "Mucho éxito en esta nueva vuelta al sol.",
+                        "fotoFondoIndex": 1
+                },
+                {
+                        "id": "15-deseo",
+                        "tipo": "deseo",
+                        "duracionMs": 8000,
+                        "etiqueta": "",
+                        "titulo": "Pide tu deseo",
+                        "instruccion": "Toma aire y sopla las velas. Ojalá se cumpla eso que hoy llevas en mente.",
+                        "celebracion": "¡Feliz cumpleaños, Mary! Que vengan cosas grandes para ti.",
+                        "fotoFondoIndex": 0
+                },
+                {
+                        "id": "16-cierre",
+                        "tipo": "cierre",
+                        "duracionMs": 9500,
+                        "titulo": "",
+                        "mensaje": "Gracias por haber coincidido en este camino. Te deseo un año lleno de salud, paz y metas cumplidas.",
+                        "firma": "Lisandro",
+                        "notaEfimera": "Hecho con aprecio para tu día.",
+                        "fotoFondoIndex": 2
+                }
+        ],
+        "fotos": [
+                {
+                        "id": "01",
+                        "src": "/mary/01.webp",
+                        "titulo": "Tu día, tus flores",
+                        "etiqueta": "Feliz cumpleaños",
+                        "pie": "Entre girasoles y esa sonrisa tuya que no necesita posar para brillar."
+                },
+                {
+                        "id": "02",
+                        "src": "/mary/02.webp",
+                        "titulo": "Radiante",
+                        "etiqueta": "Un gran momento",
+                        "pie": "Elegante, segura y con todo el paisaje a tu favor. Me da mucho orgullo ver quién eres."
+                },
+                {
+                        "id": "03",
+                        "src": "/mary/03.webp",
+                        "titulo": "Esa mirada tranquila",
+                        "etiqueta": "Esencia",
+                        "pie": "De esas fotos que dicen mucho sin hacer ruido: calma, autenticidad y tu forma tan propia de ser."
+                },
+                {
+                        "id": "04",
+                        "src": "/mary/04.webp",
+                        "titulo": "Luces cálidas y buena noche",
+                        "etiqueta": "Pequeños gustos",
+                        "pie": "Porque los momentos sencillos, con algo rico en la mesa y una buena sonrisa, también se guardan."
+                },
+                {
+                        "id": "05",
+                        "src": "/mary/05.webp",
+                        "titulo": "Con alas propias",
+                        "etiqueta": "Vuelo alto",
+                        "pie": "Ojalá nunca te falten motivos ni impulso para llegar tan lejos como te propongas."
+                },
+                {
+                        "id": "06",
+                        "src": "/mary/06.webp",
+                        "titulo": "Entre flores y calles tranquilas",
+                        "etiqueta": "Recorridos",
+                        "pie": "Que este nuevo año te regale más paseos bonitos, lugares nuevos y días para disfrutar sin prisa."
+                },
+                {
+                        "id": "07",
+                        "src": "/mary/07.webp",
+                        "titulo": "A tu propio ritmo",
+                        "etiqueta": "Calma",
+                        "pie": "Sencilla, natural y siempre fiel a ti misma. Eso es lo que más se admira de ti."
+                },
+                {
+                        "id": "08",
+                        "src": "/mary/08.webp",
+                        "titulo": "Cielo abierto",
+                        "etiqueta": "Horizonte",
+                        "pie": "Con toda la montaña detrás y el cielo despejado: así te deseo este año que empieza."
+                },
+                {
+                        "id": "09",
+                        "src": "/mary/09.webp",
+                        "titulo": "Un paso más adelante",
+                        "etiqueta": "Nuevo camino",
+                        "pie": "Cruzando hacia una nueva vuelta al sol con firmeza, alegría y todo lo bueno por delante."
+                }
+        ],
+        "interfaz": {
+                "felicitacionFinal": "¡Feliz cumpleaños, Mary!",
+                "botonVelas": "Soplar las velas",
+                "botonReiniciar": "Ver de nuevo",
+                "estadoPausa": "Pausado",
+                "audioNoDisponible": "El audio no está disponible; la proyección continúa.",
+                "controles": {
+                        "mostrar": "Mostrar controles",
+                        "ocultar": "Ocultar controles",
+                        "mostrarAudio": "Mostrar controles de audio",
+                        "ocultarAudio": "Ocultar controles de audio",
+                        "silenciar": "Silenciar audio",
+                        "activarAudio": "Activar audio",
+                        "pausar": "Pausar",
+                        "reanudar": "Reanudar",
+                        "pausarAudio": "Pausar audio",
+                        "reanudarAudio": "Reanudar audio",
+                        "avanzarEscena": "Avanzar escena",
+                        "apagarVela": "Apagar vela {numero}",
+                        "velaApagada": "Vela {numero} apagada"
+                }
+        }
+};
+
+      const FIELD_LABELS = {
+        personalizacion: "Datos para personalizar",
+        telonInicial: "Telón inicial",
+        bandaSonora: "Banda sonora",
+        escenas: "Guion · 16 escenas",
+        fotos: "Textos de las fotos · 9 fotos",
+        interfaz: "Otros textos de la experiencia",
+        nombre: "Nombre",
+        relacionConMary: "Tu relación con Mary",
+        cualidades: "Qué quieres celebrar de ella",
+        recuerdosEspecificos: "Un recuerdo o detalle especial",
+        tonoDeseado: "Tono (cálido, divertido, emotivo)",
+        etiqueta: "Etiqueta pequeña",
+        titulo: "Título",
+        subtitulo: "Subtítulo",
+        indicacionAudio: "Indicación de audio",
+        textoBoton: "Texto del botón",
+        artista: "Artista",
+        lineaPrincipal: "Línea principal",
+        lineaSecundaria: "Línea secundaria",
+        texto: "Texto",
+        fraseDestacada: "Frase destacada",
+        palabras: "Palabras del interludio",
+        instruccion: "Instrucción de las velas",
+        celebracion: "Mensaje al apagar las velas",
+        mensaje: "Mensaje final",
+        firma: "Firma",
+        notaEfimera: "Nota final",
+        pie: "Pie de foto",
+        felicitacionFinal: "Felicitación del cierre",
+        botonVelas: "Botón para soplar las velas",
+        botonReiniciar: "Botón para volver a ver",
+        estadoPausa: "Aviso de pausa",
+        audioNoDisponible: "Aviso si el audio no carga",
+        mostrar: "Mostrar controles",
+        ocultar: "Ocultar controles",
+        mostrarAudio: "Mostrar controles de audio",
+        ocultarAudio: "Ocultar controles de audio",
+        silenciar: "Silenciar",
+        activarAudio: "Activar audio",
+        pausar: "Pausar",
+        reanudar: "Reanudar",
+        pausarAudio: "Pausar audio",
+        reanudarAudio: "Reanudar audio",
+        avanzarEscena: "Avanzar escena",
+        apagarVela: "Etiqueta para apagar una vela",
+        velaApagada: "Etiqueta para una vela apagada",
+      };
+
+      const STRUCTURAL_KEYS = new Set(["id", "tipo", "src", "duracionMs", "fotoIndex", "fotoFondoIndex", "kenBurns"]);
+      const editor = document.getElementById("editor");
+      const output = document.getElementById("json-output");
+      const status = document.getElementById("status");
+      const exportDetails = document.getElementById("export-details");
+
+      function labelFor(key) {
+        return FIELD_LABELS[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
+      }
+
+      function writeAtPath(path, value) {
+        const last = path[path.length - 1];
+        const parent = path.slice(0, -1).reduce((current, part) => current[part], DATA);
+        parent[last] = value;
+      }
+
+      function movePhoto(index, offset) {
+        const targetIndex = index + offset;
+        if (targetIndex < 0 || targetIndex >= DATA.fotos.length) return;
+        const editorDetails = editor.querySelector(".advanced-editor");
+        const advancedWasOpen = editorDetails?.open || false;
+
+        const previousOrder = DATA.fotos.map((photo) => photo.id);
+        const [photo] = DATA.fotos.splice(index, 1);
+        if (!photo) return;
+        DATA.fotos.splice(targetIndex, 0, photo);
+
+        const nextIndexById = new Map(DATA.fotos.map((item, currentIndex) => [item.id, currentIndex]));
+        DATA.escenas.forEach((scene) => {
+          ["fotoIndex", "fotoFondoIndex"].forEach((key) => {
+            const previousIndex = scene[key];
+            if (typeof previousIndex !== "number") return;
+            const photoId = previousOrder[previousIndex];
+            const nextIndex = photoId ? nextIndexById.get(photoId) : undefined;
+            if (nextIndex !== undefined) scene[key] = nextIndex;
+          });
+        });
+
+        editor.replaceChildren();
+        renderEditor(advancedWasOpen);
+        output.value = "";
+        status.textContent = "Foto reordenada. Las escenas conservan su imagen enlazada; pulsa “Generar JSON” para exportar.";
+        editor.querySelector(`[data-photo-move="${targetIndex}"]:not(:disabled)`)?.focus();
+      }
+
+      function makeField(parent, path, key, value, labelOverride) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+
+        const id = `field-${path.map(String).join("-")}`;
+        const label = document.createElement("label");
+        label.htmlFor = id;
+        label.textContent = labelOverride || labelFor(key);
+
+        const control = value.length > 72 ? document.createElement("textarea") : document.createElement("input");
+        control.id = id;
+        control.value = value;
+        control.dataset.path = JSON.stringify(path);
+        if (control instanceof HTMLTextAreaElement) {
+          control.rows = Math.min(7, Math.max(2, Math.ceil(value.length / 72)));
+        } else {
+          control.type = "text";
+        }
+        control.addEventListener("input", (event) => {
+          const target = event.currentTarget;
+          writeAtPath(JSON.parse(target.dataset.path), target.value);
+          status.textContent = "Cambios listos. Pulsa “Generar JSON” cuando termines.";
+        });
+
+        wrapper.append(label, control);
+        parent.append(wrapper);
+      }
+
+      function renderFields(parent, value, path) {
+        if (Array.isArray(value)) {
+          value.forEach((item, index) => {
+            const itemPath = [...path, index];
+            if (typeof item === "string") {
+              makeField(parent, itemPath, path[path.length - 1], item, `Palabra ${index + 1}`);
+            } else if (item && typeof item === "object") {
+              const card = document.createElement("section");
+              card.className = "item-card";
+              const heading = document.createElement("h3");
+              heading.textContent = item.tipo
+                ? `${item.id} · ${labelFor(item.tipo)}`
+                : `Foto ${item.id}`;
+              if (item.src) {
+                const headingRow = document.createElement("div");
+                headingRow.className = "photo-heading";
+                const image = document.createElement("img");
+                image.className = "photo-thumb";
+                image.src = item.src;
+                image.alt = item.titulo;
+                image.decoding = "async";
+
+                const details = document.createElement("div");
+                heading.textContent = `Foto ${item.id}`;
+                details.append(heading);
+                const reorderActions = document.createElement("div");
+                reorderActions.className = "reorder-actions";
+                [
+                  { label: "Subir", offset: -1, disabled: index === 0 },
+                  { label: "Bajar", offset: 1, disabled: index === value.length - 1 },
+                ].forEach(({ label, offset, disabled }) => {
+                  const button = document.createElement("button");
+                  button.type = "button";
+                  button.textContent = label;
+                  button.setAttribute("aria-label", `${label} foto ${item.id}`);
+                  button.disabled = disabled;
+                  button.dataset.photoMove = String(index);
+                  button.addEventListener("click", () => movePhoto(index, offset));
+                  reorderActions.append(button);
+                });
+                details.append(reorderActions);
+                headingRow.append(image, details);
+                card.append(headingRow);
+              } else {
+                card.append(heading);
+              }
+              const fields = document.createElement("div");
+              fields.className = "fields";
+              renderFields(fields, item, itemPath);
+              if (item.tipo === "retrato") {
+                const note = document.createElement("p");
+                note.className = "hint";
+                const photoId = DATA.fotos[item.fotoIndex]?.id || String(item.fotoIndex + 1).padStart(2, "0");
+                note.textContent = `El texto de esta escena se edita en la foto ${photoId} de la sección “Textos de las fotos”.`;
+                fields.append(note);
+              }
+              card.append(fields);
+              parent.append(card);
+            }
+          });
+          return;
+        }
+
+        if (value && typeof value === "object") {
+          Object.entries(value).forEach(([key, child]) => {
+            if (STRUCTURAL_KEYS.has(key)) return;
+            const childPath = [...path, key];
+            if (typeof child === "string") {
+              makeField(parent, childPath, key, child);
+            } else if (Array.isArray(child)) {
+              const arrayGroup = document.createElement("div");
+              arrayGroup.className = "fields";
+              const heading = document.createElement("h3");
+              heading.textContent = labelFor(key);
+              parent.append(heading, arrayGroup);
+              renderFields(arrayGroup, child, childPath);
+            } else {
+              const nested = document.createElement("div");
+              nested.className = "fields";
+              const heading = document.createElement("h3");
+              heading.textContent = labelFor(key);
+              parent.append(heading, nested);
+              renderFields(nested, child, childPath);
+            }
+          });
+        }
+      }
+
+      function renderEditor(advancedOpen = false) {
+        const advanced = document.createElement("details");
+        advanced.className = "advanced-editor";
+        advanced.open = advancedOpen;
+        const advancedSummary = document.createElement("summary");
+        advancedSummary.textContent = "Edición completa (opcional)";
+        const advancedHint = document.createElement("p");
+        advancedHint.className = "hint";
+        advancedHint.textContent = "Telón, guion, fotos y textos de los controles.";
+        advanced.append(advancedSummary, advancedHint);
+
+        Object.entries(DATA).forEach(([key, value]) => {
+          const section = document.createElement("section");
+          section.className = "section-card";
+          const heading = document.createElement("h2");
+          heading.textContent = labelFor(key);
+          section.append(heading);
+
+          if (key === "personalizacion") {
+            const fields = document.createElement("div");
+            fields.className = "fields";
+            renderFields(fields, value, [key]);
+            section.append(fields);
+            editor.append(section);
+            return;
+          }
+
+          if (key === "escenas" || key === "fotos") {
+            if (key === "fotos") {
+              const note = document.createElement("p");
+              note.className = "hint";
+              note.textContent = "Usa Subir y Bajar para cambiar el orden. Las escenas conservan el vínculo con cada imagen.";
+              section.append(note);
+            }
+            const list = document.createElement("div");
+            list.className = "item-list";
+            renderFields(list, value, [key]);
+            section.append(list);
+          } else {
+            const fields = document.createElement("div");
+            fields.className = "fields";
+            renderFields(fields, value, [key]);
+            section.append(fields);
+          }
+          advanced.append(section);
+        });
+        editor.append(advanced);
+      }
+
+      function generateJson() {
+        output.value = JSON.stringify(DATA, null, 2);
+        exportDetails.open = true;
+        status.textContent = "JSON generado. Cópialo y pégalo aquí en el chat.";
+      }
+
+      async function copyJson() {
+        if (!output.value) generateJson();
+        try {
+          await navigator.clipboard.writeText(output.value);
+          status.textContent = "JSON copiado. Pégalo aquí en el chat.";
+        } catch (error) {
+          output.focus();
+          output.select();
+          status.textContent = "No se pudo copiar automáticamente. El JSON quedó seleccionado para copiarlo manualmente.";
+          console.error("No se pudo copiar el JSON al portapapeles.", error);
+        }
+      }
+
+      function downloadJson() {
+        if (!output.value) generateJson();
+        const blob = new Blob([output.value], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "contenido-mary.json";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = "Descargando contenido-mary.json.";
+      }
+
+      document.getElementById("generate-json").addEventListener("click", generateJson);
+      document.getElementById("copy-json").addEventListener("click", copyJson);
+      document.getElementById("download-json").addEventListener("click", downloadJson);
+
+      renderEditor();
+    </script>
+  </body>
+</html>

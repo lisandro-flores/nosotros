@@ -15,11 +15,11 @@ const variantesContenedor = {
 };
 
 const variantesPalabra = {
-  oculto: { y: "105%", opacity: 0 },
+  oculto: { y: "35%", opacity: 0 },
   visible: {
     y: "0%",
     opacity: 1,
-    transition: { type: "spring" as const, visualDuration: 0.42, bounce: 0.12 },
+    transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const },
   },
 };
 
@@ -63,7 +63,7 @@ export function TextoCinetico({
       variants={variantesContenedor}
       initial="oculto"
       animate="visible"
-      transition={{ delayChildren: delay, staggerChildren: 0.04 }}
+      transition={{ delayChildren: delay, staggerChildren: 0.025 }}
     >
       {texto.split(/\s+/).filter(Boolean).map((palabra, indice) => (
         <span

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
-import { ChevronRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { ChevronRight, Minus, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import {
+  AUDIO_CINE,
   ESCENAS_CINE,
+  INTERFAZ_CINE,
   TELON_INICIAL,
 } from "../data/guionCine";
 import { FOTOS_MARY } from "../data/maryFotos";
@@ -34,12 +36,22 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   const [indiceEscena, setIndiceEscena] = useState(0);
   const [palabraInterludio, setPalabraInterludio] = useState<number>(0);
   const [pausado, setPausado] = useState(false);
+  const [controlesExpandidos, setControlesExpandidos] = useState(true);
+  const [actividadControles, setActividadControles] = useState(0);
   const transcurridoRef = useRef(0);
   const ultimoIndiceRef = useRef(0);
   const holdTimerRef = useRef<number | null>(null);
   const pausaPorPresionRef = useRef(false);
   const punteroInicioRef = useRef<{ x: number; y: number; tiempo: number } | null>(null);
+  const controlesRef = useRef<HTMLDivElement>(null);
   const escena = ESCENAS_CINE[indiceEscena]!;
+  const indiceFotoTransicion = "fotoIndex" in escena
+    ? escena.fotoIndex
+    : escena.fotoFondoIndex;
+  const fotoTransicion = FOTOS_MARY[indiceFotoTransicion ?? 0];
+  const transicionActiva = nivelAnimacion !== "none" && !reduceMotion;
+  const controlesDisponibles = estado === "reproduciendo" ||
+    (estado === "finalizado" && audio.reproduciendo);
 
   useWakeLock(estado === "reproduciendo" && !pausado);
 
@@ -103,6 +115,20 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    if (!controlesDisponibles || !controlesExpandidos) return;
+
+    const timerId = window.setTimeout(() => {
+      if (controlesRef.current?.contains(document.activeElement)) {
+        setActividadControles((actividad) => actividad + 1);
+        return;
+      }
+      setControlesExpandidos(false);
+    }, 4000);
+
+    return () => window.clearTimeout(timerId);
+  }, [actividadControles, controlesDisponibles, controlesExpandidos]);
+
   const iniciarProyeccion = () => {
     void audio.iniciar();
     dispararChispaSuave();
@@ -114,6 +140,8 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     setIndiceEscena(0);
     progresoEscenaMV.set(0);
     setPausado(false);
+    setControlesExpandidos(true);
+    setActividadControles((actividad) => actividad + 1);
     setEstado("reproduciendo");
   };
 
@@ -122,6 +150,8 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     setIndiceEscena(0);
     progresoEscenaMV.set(0);
     setPausado(false);
+    setControlesExpandidos(true);
+    setActividadControles((actividad) => actividad + 1);
     setEstado("reproduciendo");
     if (!audio.reproduciendo) {
       void audio.reiniciar();
@@ -135,9 +165,27 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     setPausado((anterior) => !anterior);
   };
 
+  const registrarInteraccionControles = (accion: () => void) => {
+    accion();
+    setControlesExpandidos(true);
+    setActividadControles((actividad) => actividad + 1);
+  };
+
+  const alternarControlesExpandidos = () => {
+    setControlesExpandidos((expandidos) => !expandidos);
+    setActividadControles((actividad) => actividad + 1);
+  };
+
+  const revelarControles = () => {
+    setControlesExpandidos(true);
+    setActividadControles((actividad) => actividad + 1);
+  };
+
   const manejarPointerDown = (evento: ReactPointerEvent<HTMLDivElement>) => {
-    if (estado !== "reproduciendo" || escena.tipo === "deseo") return;
-    if ((evento.target as HTMLElement).closest("button")) return;
+    if (estado !== "reproduciendo") return;
+    if (controlesRef.current?.contains(evento.target as Node)) return;
+    revelarControles();
+    if (escena.tipo === "deseo" || (evento.target as HTMLElement).closest("button")) return;
     punteroInicioRef.current = {
       x: evento.clientX,
       y: evento.clientY,
@@ -276,28 +324,96 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               ))}
             </div>
 
-            <div className="surface-glass absolute right-3 z-50 flex items-center rounded-full p-1"
-              style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}>
-              <motion.button type="button" aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
-                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+            <div
+              ref={controlesRef}
+              role="group"
+              aria-label="Controles de reproducción"
+              className={`absolute z-50 flex items-center rounded-full ${
+                controlesExpandidos ? "surface-glass right-3 p-1" : "right-2"
+              }`}
+              style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}
+            >
+              <AnimatePresence initial={false}>
+                {controlesExpandidos && (
+                  <motion.div
+                    key="acciones"
+                    initial={{ opacity: 0, x: 8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    transition={{
+                      duration:
+                        nivelAnimacion === "none" || reduceMotion
+                          ? 0
+                          : nivelAnimacion === "high"
+                            ? 0.24
+                            : 0.16,
+                    }}
+                    className="flex items-center"
+                  >
+                    <motion.button
+                      type="button"
+                      aria-label={
+                        audio.silenciado
+                          ? INTERFAZ_CINE.controles.activarAudio
+                          : INTERFAZ_CINE.controles.silenciar
+                      }
+                      className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                      whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                      transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
+                      onClick={() => registrarInteraccionControles(audio.alternarSilencio)}
+                    >
+                      {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      aria-label={
+                        pausado
+                          ? INTERFAZ_CINE.controles.reanudar
+                          : INTERFAZ_CINE.controles.pausar
+                      }
+                      className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                      whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                      transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
+                      onClick={() => registrarInteraccionControles(alternarPausa)}
+                    >
+                      {pausado ? <Play size={19} /> : <Pause size={19} />}
+                    </motion.button>
+                    <motion.button
+                      type="button"
+                      aria-label={INTERFAZ_CINE.controles.avanzarEscena}
+                      className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                      whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                      transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
+                      onClick={() => registrarInteraccionControles(avanzarEscena)}
+                    >
+                      <ChevronRight size={20} />
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <motion.button
+                type="button"
+                aria-label={
+                  controlesExpandidos
+                    ? INTERFAZ_CINE.controles.ocultar
+                    : INTERFAZ_CINE.controles.mostrar
+                }
+                aria-expanded={controlesExpandidos}
+                className={`group flex items-center rounded-full text-[#F5F2FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78BFA] touch-manipulation ${
+                  controlesExpandidos ? "size-11 justify-center" : "size-12 justify-end"
+                }`}
                 whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
                 transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
-                onClick={audio.alternarSilencio}>
-                {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
-              </motion.button>
-              <motion.button type="button" aria-label={pausado ? "Reanudar" : "Pausar"}
-                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
-                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
-                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
-                onClick={alternarPausa}>
-                {pausado ? <Play size={19} /> : <Pause size={19} />}
-              </motion.button>
-              <motion.button type="button" aria-label="Avanzar escena"
-                className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
-                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
-                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
-                onClick={avanzarEscena}>
-                <ChevronRight size={20} />
+                onClick={alternarControlesExpandidos}
+              >
+                {controlesExpandidos
+                  ? <Minus className="rotate-90" size={24} />
+                  : (
+                    <span
+                      aria-hidden="true"
+                      className="mr-0.5 h-7 w-0.5 rounded-full bg-[#F5F2FF]/70 shadow-[0_0_8px_rgba(245,242,255,0.35)] transition-[height] duration-200 group-hover:h-8 group-focus-visible:h-8"
+                    />
+                  )}
               </motion.button>
             </div>
 
@@ -321,16 +437,33 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               animate={{ scale: pausado && nivelAnimacion !== "none" && !reduceMotion ? 0.985 : 1 }}
               transition={{ type: "spring", visualDuration: 0.28, bounce: 0.14 }}
             >
-              <AnimatePresence mode="wait" initial={false}>
+              <AnimatePresence mode="wait">
                 <motion.div
                   key={escena.id}
                   className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
+                  initial={
+                    nivelAnimacion === "none"
+                      ? false
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 6, scale: 0.995 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={
+                    reduceMotion || nivelAnimacion === "none"
+                      ? { opacity: 0 }
+                      : { opacity: 0, y: -4, scale: 0.998 }
+                  }
                   transition={{
-                    duration: nivelAnimacion === "high" && !reduceMotion ? 0.7 : 0.2,
-                    ease: "easeInOut",
+                    duration:
+                      nivelAnimacion === "none"
+                        ? 0
+                        : reduceMotion
+                          ? 0.16
+                          : nivelAnimacion === "high"
+                            ? 0.68
+                            : 0.45,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                 >
                   {escena.tipo === "apertura" && (
@@ -449,7 +582,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                             <AuroraText>
                               <TextoCinetico
                                 as="span"
-                                texto="¡Feliz cumpleaños, Mary!"
+                                texto={INTERFAZ_CINE.felicitacionFinal}
                                 nivelAnimacion={nivelAnimacion}
                               />
                             </AuroraText>
@@ -458,7 +591,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                           <AuroraText>
                             <TextoCinetico
                               as="span"
-                              texto="¡Feliz cumpleaños, Mary!"
+                              texto={INTERFAZ_CINE.felicitacionFinal}
                               nivelAnimacion={nivelAnimacion}
                             />
                           </AuroraText>
@@ -476,6 +609,21 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                       </p>
                     </section>
                   )}
+                  {transicionActiva && fotoTransicion && (
+                    <motion.img
+                      aria-hidden="true"
+                      src={fotoTransicion.src}
+                      alt=""
+                      className="pointer-events-none absolute inset-0 z-30 h-full w-full object-cover object-[50%_35%] saturate-105"
+                      initial={{ opacity: 0, scale: 1.01 }}
+                      animate={{ opacity: [0, 0.14, 0], scale: [1.01, 1, 1.005] }}
+                      transition={{
+                        duration: nivelAnimacion === "high" ? 0.85 : 0.6,
+                        times: [0, 0.35, 1],
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
                 </motion.div>
               </AnimatePresence>
             </motion.div>
@@ -484,7 +632,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               {pausado && (
                 <motion.span
                   role="status"
-                  className="absolute left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#080611]/90 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase shadow-lg"
+                  className="absolute left-4 z-40 rounded-full bg-[#080611]/90 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase shadow-lg"
                   style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}
                   initial={
                     nivelAnimacion === "none" || reduceMotion
@@ -499,21 +647,21 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                       : { type: "spring", visualDuration: 0.22, bounce: 0.12 }
                   }
                 >
-                  Pausado
+                  {INTERFAZ_CINE.estadoPausa}
                 </motion.span>
               )}
             </AnimatePresence>
 
             {audio.errorAudio && (
               <p role="status" className="absolute top-20 right-4 z-40 max-w-56 text-right text-xs text-[#DDD6FE]/75">
-                El audio no está disponible; la proyección continúa.
+                {INTERFAZ_CINE.audioNoDisponible}
               </p>
             )}
             <p
               className="absolute left-4 z-40 text-xs text-[#DDD6FE]/65"
               style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.85rem)" }}
             >
-              ♪ Noche de brujas · José Madero
+              ♪ {AUDIO_CINE.titulo} · {AUDIO_CINE.artista}
             </p>
           </div>
         )}
@@ -522,34 +670,96 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
           <motion.section
             className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 text-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.3, ease: "easeOut" }}
+            onPointerDown={(evento) => {
+              if (!controlesRef.current?.contains(evento.target as Node)) {
+                revelarControles();
+              }
+            }}
           >
             <img src={FOTOS_MARY[0]!.src} alt="" aria-hidden="true"
               className="absolute inset-0 h-full w-full object-cover object-[50%_20%] opacity-25" />
             <div className="absolute inset-0 bg-[#07040E]/80" />
             {audio.reproduciendo && (
               <div
-                className="surface-glass absolute right-4 z-40 flex items-center gap-1 rounded-full p-1"
+                ref={controlesRef}
+                role="group"
+                aria-label="Controles de audio"
+                className={`absolute z-40 flex items-center rounded-full ${
+                  controlesExpandidos ? "surface-glass right-4 gap-1 p-1" : "right-2"
+                }`}
                 style={{ top: "calc(env(safe-area-inset-top) + 1rem)" }}
               >
+                <AnimatePresence initial={false}>
+                  {controlesExpandidos && (
+                    <motion.div
+                      key="acciones-audio"
+                      initial={{ opacity: 0, x: 8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 8 }}
+                      transition={{
+                        duration:
+                          nivelAnimacion === "none" || reduceMotion
+                            ? 0
+                            : nivelAnimacion === "high"
+                              ? 0.24
+                              : 0.16,
+                      }}
+                      className="flex items-center gap-1"
+                    >
+                      <motion.button
+                        type="button"
+                        aria-label={
+                          audio.silenciado
+                            ? INTERFAZ_CINE.controles.activarAudio
+                            : INTERFAZ_CINE.controles.silenciar
+                        }
+                        className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                        whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                        transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
+                        onClick={() => registrarInteraccionControles(audio.alternarSilencio)}
+                      >
+                        {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
+                      </motion.button>
+                      <motion.button
+                        type="button"
+                        aria-label={
+                          audio.pausado
+                            ? INTERFAZ_CINE.controles.reanudarAudio
+                            : INTERFAZ_CINE.controles.pausarAudio
+                        }
+                        className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                        whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                        transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
+                        onClick={() => registrarInteraccionControles(audio.alternarPausa)}
+                      >
+                        {audio.pausado ? <Play size={19} /> : <Pause size={19} />}
+                      </motion.button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 <motion.button
                   type="button"
-                  aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
-                  className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                  aria-label={
+                    controlesExpandidos
+                      ? INTERFAZ_CINE.controles.ocultarAudio
+                      : INTERFAZ_CINE.controles.mostrarAudio
+                  }
+                  aria-expanded={controlesExpandidos}
+                  className={`group flex items-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation ${
+                    controlesExpandidos ? "size-11 justify-center" : "size-12 justify-end"
+                  }`}
                   whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
                   transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
-                  onClick={audio.alternarSilencio}
+                  onClick={alternarControlesExpandidos}
                 >
-                  {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
-                </motion.button>
-                <motion.button
-                  type="button"
-                  aria-label={audio.pausado ? "Reanudar audio" : "Pausar audio"}
-                  className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
-                  whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
-                  transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
-                  onClick={audio.alternarPausa}
-                >
-                  {audio.pausado ? <Play size={19} /> : <Pause size={19} />}
+                  {controlesExpandidos
+                    ? <Minus className="rotate-90" size={24} />
+                    : (
+                      <span
+                        aria-hidden="true"
+                        className="mr-0.5 h-7 w-0.5 rounded-full bg-[#F5F2FF]/70 shadow-[0_0_8px_rgba(245,242,255,0.35)] transition-[height] duration-200 group-hover:h-8 group-focus-visible:h-8"
+                      />
+                    )}
                 </motion.button>
               </div>
             )}
@@ -558,14 +768,14 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 {notaEfimera}
               </p>
               <h2 className="fuente-serif mt-7 text-3xl font-semibold text-[#F5F2FF]">
-                ¡Feliz cumpleaños, Mary!
+                {INTERFAZ_CINE.felicitacionFinal}
               </h2>
               <motion.button type="button"
                 className="surface-glass mt-9 min-h-12 rounded-full px-5 py-2.5 text-sm text-[#DDD6FE] touch-manipulation"
                 whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
                 transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                 onClick={reiniciarProyeccion}>
-                Ver de nuevo
+                {INTERFAZ_CINE.botonReiniciar}
               </motion.button>
             </div>
             {audio.reproduciendo && !audio.pausado && (
@@ -573,7 +783,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 className="absolute left-4 z-40 text-xs text-[#DDD6FE]/65"
                 style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.85rem)" }}
               >
-                ♪ Noche de brujas · José Madero
+                ♪ {AUDIO_CINE.titulo} · {AUDIO_CINE.artista}
               </p>
             )}
           </motion.section>

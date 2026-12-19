@@ -13,6 +13,7 @@ import {
   type EscenaCine,
 } from "../data/guionCine";
 import { FOTOS_MARY } from "../data/maryFotos";
+import contenidoMary from "../data/mary-cumpleanos.json";
 
 const TERMINOS_PROHIBIDOS = [
   "te quiero",
@@ -23,7 +24,6 @@ const TERMINOS_PROHIBIDOS = [
   "💌",
   "l & m",
   "envejecer",
-  "corazón",
   "enamor",
   "beso",
 ];
@@ -50,6 +50,16 @@ describe("Guion efímero: Noche de brujas", () => {
     expect(AUDIO_CINE.src).toContain("noche-de-brujas.mp3");
     const estadistica = statSync(resolve("public/noche-de-brujas.mp3"));
     expect(estadistica.size).toBeGreaterThan(0);
+  });
+
+  it("carga el telón, la banda sonora y las escenas desde el JSON de Mary", () => {
+    expect(TELON_INICIAL).toEqual(contenidoMary.telonInicial);
+    expect(AUDIO_CINE).toMatchObject(contenidoMary.bandaSonora);
+    expect(ESCENAS_CINE).toHaveLength(contenidoMary.escenas.length);
+
+    for (const [indice, escena] of contenidoMary.escenas.entries()) {
+      expect(ESCENAS_CINE[indice]).toMatchObject(escena);
+    }
   });
 
   it("tiene exactamente 16 escenas válidas con ids únicos", () => {

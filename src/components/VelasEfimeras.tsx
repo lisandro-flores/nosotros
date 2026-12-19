@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { dispararConfetiCumpleanos } from "../utils/confetti";
 import { tocarSoplido } from "../utils/sonidoFestivo";
 import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
+import { INTERFAZ_CINE } from "../data/guionCine";
 import { FOTOS_MARY } from "../data/maryFotos";
 import { TextoCinetico } from "./TextoCinetico";
 
@@ -101,8 +102,12 @@ export function VelasEfimeras({
           <motion.button
             key={indice}
             type="button"
-            className="flex min-h-14 min-w-11 flex-col items-center justify-end touch-manipulation disabled:cursor-default"
-            aria-label={encendida ? `Apagar vela ${indice + 1}` : `Vela ${indice + 1} apagada`}
+            className="flex min-h-14 min-w-[45px] flex-col items-center justify-end rounded-lg outline-none touch-manipulation focus-visible:ring-2 focus-visible:ring-[#FDE68A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100A18] disabled:cursor-default"
+            aria-label={
+              encendida
+                ? INTERFAZ_CINE.controles.apagarVela.replace("{numero}", String(indice + 1))
+                : INTERFAZ_CINE.controles.velaApagada.replace("{numero}", String(indice + 1))
+            }
             aria-pressed={!encendida}
             disabled={!encendida || celebrando}
             whileTap={puedeAnimar ? { scale: 0.93 } : undefined}
@@ -114,26 +119,38 @@ export function VelasEfimeras({
                 <motion.span
                   key="flama"
                   aria-hidden="true"
-                  className={`mb-1 h-5 w-3 rounded-full bg-[#FDE68A] shadow-[0_0_16px_5px_rgba(245,196,81,0.42)] ${
-                    puedeAnimarFlama ? "flama-vela" : ""
+                  className={`flama-realista relative mb-0.5 block h-7 w-4 bg-[radial-gradient(ellipse_at_50%_76%,#FFF9D5_0%,#FDE68A_24%,#F59E0B_62%,#C2410C_100%)] shadow-[0_0_18px_5px_rgba(245,158,11,0.32)] ${
+                    puedeAnimarFlama ? "flama-parpadeo" : ""
                   }`}
                   exit={{ opacity: 0, scale: 0.2, y: -6 }}
                   transition={{ type: "spring", visualDuration: 0.2, bounce: 0.08 }}
-                />
+                >
+                  <span className="absolute bottom-1 left-1/2 h-3.5 w-1.5 -translate-x-1/2 rounded-[50%_50%_45%_45%/70%_70%_30%_30%] bg-linear-to-t from-[#FFF2B0] via-[#FFFBE5] to-white/90 blur-[0.3px]" />
+                </motion.span>
               )}
             </AnimatePresence>
             {!encendida && puedeAnimar && (
               <motion.span
                 aria-hidden="true"
-                className="mb-1 h-5 w-3 rounded-full bg-[#DDD6FE]/35"
+                className="pointer-events-none relative mb-1 block h-6 w-5"
                 initial={{ opacity: 0.65, y: 0, scale: 0.7 }}
-                animate={{ opacity: 0, y: -26, scale: 1.5 }}
-                transition={{ duration: 0.95, ease: "easeOut" }}
-              />
+                animate={{ opacity: 0, y: -29, scale: 1.35 }}
+                transition={{ duration: 1.15, ease: "easeOut" }}
+              >
+                <span className="absolute left-1/2 top-1 h-4 w-1.5 -translate-x-1/2 rounded-full bg-[#DDD6FE]/45 blur-[1.5px]" />
+                <span className="absolute left-[5px] top-0 h-3 w-1 -rotate-12 rounded-full bg-[#F5F2FF]/30 blur-[1px]" />
+                <span className="absolute right-[4px] top-2 h-3.5 w-1 -rotate-6 rounded-full bg-[#AFA4C4]/35 blur-[1px]" />
+              </motion.span>
             )}
             <span
               aria-hidden="true"
-              className={`h-16 w-5 rounded-t-md border border-[#F5C451]/40 bg-linear-to-r from-[#9B6B41] via-[#F5C451] to-[#9B6B41] sm:h-20 sm:w-6 ${
+              className={`z-10 -mb-px h-1.5 w-[2px] rounded-t-full ${
+                encendida ? "bg-[#29202A]" : "bg-[#756A70]"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className={`vela-cera relative h-16 w-5 rounded-t-[5px] rounded-b-[2px] border border-white/25 sm:h-20 sm:w-6 ${
                 encendida ? "" : "opacity-55"
               }`}
             />
@@ -169,7 +186,7 @@ export function VelasEfimeras({
           transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
           onClick={completarVelas}
         >
-          Soplar las velas
+          {INTERFAZ_CINE.botonVelas}
         </motion.button>
       )}
       </div>

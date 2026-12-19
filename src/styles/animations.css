@@ -151,20 +151,76 @@
   animation: flama-vela 1.45s ease-in-out infinite;
 }
 
+@keyframes parpadeo-flama {
+  0%,
+  100% {
+    transform: rotate(-0.75deg) scale(1, 1);
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.5));
+  }
+  35% {
+    transform: rotate(1deg) scale(0.99, 1.02);
+    filter: drop-shadow(0 0 7px rgba(253, 230, 138, 0.58));
+  }
+  70% {
+    transform: rotate(-0.5deg) scale(1.01, 0.99);
+    filter: drop-shadow(0 0 6px rgba(245, 196, 81, 0.54));
+  }
+}
+
+.flama-realista {
+  clip-path: polygon(50% 0, 62% 24%, 84% 42%, 100% 67%, 96% 82%, 80% 95%, 50% 100%, 20% 95%, 4% 82%, 0 67%, 16% 42%, 38% 24%);
+  transform-origin: 50% 95%;
+}
+
+.flama-parpadeo {
+  animation: parpadeo-flama 1.8s ease-in-out infinite;
+}
+
+.vela-cera {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 13px, rgba(168, 139, 250, 0.09) 13px 15px),
+    linear-gradient(90deg, #93644f 0%, #e8ceb0 18%, #fff8e9 42%, #ead5b6 74%, #91614d 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 5px 12px rgba(3, 2, 8, 0.2);
+}
+
+.vela-cera::before {
+  position: absolute;
+  top: -1px;
+  left: 3px;
+  width: 5px;
+  height: 9px;
+  border-radius: 0 0 50% 50%;
+  background: linear-gradient(90deg, #e8d0b1, #fff8e9 55%, #e4c8a7);
+  box-shadow: 8px 1px 0 -1px #fff5e3;
+  content: "";
+}
+
+.vela-cera::after {
+  position: absolute;
+  top: 10px;
+  bottom: 8px;
+  left: 4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  content: "";
+}
+
 /* Humo ligero cuando se apaga una vela */
 @keyframes humo-vela {
   0% {
-    opacity: 0.75;
-    transform: translateY(0) scale(0.75);
+    opacity: 0.5;
+    transform: translateY(0) scale(0.85);
   }
   100% {
     opacity: 0;
-    transform: translateY(-22px) scale(1.45);
+    transform: translateY(-18px) scale(1.25);
   }
 }
 
 .humo-vela {
-  animation: humo-vela 1.2s ease-out forwards;
+  animation: humo-vela 1.6s ease-out forwards;
 }
 
 /* Respeta "reducir movimiento" del sistema */
@@ -177,6 +233,7 @@
   .animate-shimmer-slide,
   .animate-spin-around,
   .flama-vela,
+  .flama-parpadeo,
   .humo-vela,
   .animate-meteor,
   .animate-marquee,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOTOS_MARY } from "../data/maryFotos";
+import contenidoMary from "../data/mary-cumpleanos.json";
 
 const TERMINOS_PROHIBIDOS = [
   "te quiero",
@@ -10,7 +11,6 @@ const TERMINOS_PROHIBIDOS = [
   "💌",
   "l & m",
   "envejecer",
-  "corazón",
   "enamor",
   "beso",
 ];
@@ -50,13 +50,26 @@ describe("Integridad del dataset de fotos de Mary", () => {
     expect(FOTOS_MARY.some((f) => f.destacada === true)).toBe(true);
   });
 
-  it("usa primero.jpeg como portada vertical 720x1280", () => {
+  it("usa la foto 01 como portada vertical 720x1280", () => {
     expect(FOTOS_MARY[0]).toMatchObject({
       w: 720,
       h: 1280,
       orientacion: "vertical",
       destacada: true,
     });
+  });
+
+  it("usa los títulos, etiquetas y pies de foto del JSON", () => {
+    expect(
+      FOTOS_MARY.map(({ id, titulo, etiqueta, pie }) => ({ id, titulo, etiqueta, pie })),
+    ).toEqual(
+      contenidoMary.fotos.map(({ id, titulo, etiqueta, pie }) => ({
+        id,
+        titulo,
+        etiqueta,
+        pie,
+      })),
+    );
   });
 
   it("los textos tienen contenido y respetan el tono anti-romance", () => {

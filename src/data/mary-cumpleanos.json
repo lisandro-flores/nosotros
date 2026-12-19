@@ -1,0 +1,239 @@
+{
+  "personalizacion": {
+    "nombre": "Mary",
+    "relacionConMary": "Una persona muy especial",
+    "cualidades": "Auténtica, admirable, valiosa y firme en sus metas",
+    "recuerdosEspecificos": "Girasoles de cumpleaños, noches de luces cálidas, paisajes de bosque y montaña",
+    "tonoDeseado": "emotivo, sincero y personal"
+  },
+  "telonInicial": {
+    "etiqueta": "",
+    "titulo": "Para Mary, en tu cumpleaños",
+    "subtitulo": "Un breve detalle con tus fotos, música y mis mejores deseos para hoy.",
+    "indicacionAudio": "Sube el volumen · Noche de brujas — José Madero",
+    "textoBoton": "Reproducir"
+  },
+  "bandaSonora": {
+    "titulo": "Noche de brujas",
+    "artista": "José Madero"
+  },
+  "escenas": [
+    {
+      "id": "01-apertura",
+      "tipo": "apertura",
+      "duracionMs": 6500,
+      "etiqueta": "",
+      "lineaPrincipal": "Feliz cumpleaños, Mary",
+      "lineaSecundaria": "Un nuevo año para ti, y todo lo bueno que mereces.",
+      "fotoFondoIndex": 0
+    },
+    {
+      "id": "02-verso-uno",
+      "tipo": "verso",
+      "duracionMs": 7500,
+      "texto": "Eres una de las mejores personas que he conocido. Hay algo muy valioso en tu forma de ser y en todo lo que representas.",
+      "fraseDestacada": "Me siento muy orgulloso de ti.",
+      "fotoFondoIndex": 1
+    },
+    {
+      "id": "03-verso-dos",
+      "tipo": "verso",
+      "duracionMs": 8000,
+      "texto": "Admiro quién eres, cómo sigues adelante y la autenticidad con la que haces las cosas a tu manera.",
+      "fraseDestacada": "Que este año te traiga calma y muchos logros.",
+      "fotoFondoIndex": 2
+    },
+    {
+      "id": "04-retrato-01",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 0,
+      "kenBurns": "zoom-in"
+    },
+    {
+      "id": "05-retrato-02",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 1,
+      "kenBurns": "zoom-out"
+    },
+    {
+      "id": "06-retrato-03",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 2,
+      "kenBurns": "zoom-in"
+    },
+    {
+      "id": "07-retrato-04",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 3,
+      "kenBurns": "zoom-out"
+    },
+    {
+      "id": "08-interludio",
+      "tipo": "interludio",
+      "duracionMs": 7500,
+      "etiqueta": "Lo que admiro de ti",
+      "palabras": [
+        "Tu autenticidad",
+        "Tu fortaleza",
+        "Tu calma",
+        "Tus metas",
+        "Quién eres"
+      ],
+      "fotoFondoIndex": 5
+    },
+    {
+      "id": "09-retrato-05",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 4,
+      "kenBurns": "zoom-in"
+    },
+    {
+      "id": "10-retrato-06",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 5,
+      "kenBurns": "pan-right"
+    },
+    {
+      "id": "11-retrato-07",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 6,
+      "kenBurns": "zoom-out"
+    },
+    {
+      "id": "12-retrato-08",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 7,
+      "kenBurns": "zoom-in"
+    },
+    {
+      "id": "13-retrato-09",
+      "tipo": "retrato",
+      "duracionMs": 6200,
+      "fotoIndex": 8,
+      "kenBurns": "zoom-out"
+    },
+    {
+      "id": "14-dedicatoria",
+      "tipo": "verso",
+      "duracionMs": 8500,
+      "texto": "Deseo de corazón que se cumpla todo lo que te propones, que nunca te falten motivos para sonreír y que la vida te devuelva todo lo bueno que eres.",
+      "fraseDestacada": "Mucho éxito en esta nueva vuelta al sol.",
+      "fotoFondoIndex": 1
+    },
+    {
+      "id": "15-deseo",
+      "tipo": "deseo",
+      "duracionMs": 8000,
+      "etiqueta": "",
+      "titulo": "Pide tu deseo",
+      "instruccion": "Toma aire y sopla las velas. Ojalá se cumpla eso que hoy llevas en mente.",
+      "celebracion": "¡Feliz cumpleaños, Mary! Que vengan cosas grandes para ti.",
+      "fotoFondoIndex": 0
+    },
+    {
+      "id": "16-cierre",
+      "tipo": "cierre",
+      "duracionMs": 9500,
+      "titulo": "",
+      "mensaje": "Gracias por haber coincidido en este camino. Te deseo un año lleno de salud, paz y metas cumplidas.",
+      "firma": "Lisandro",
+      "notaEfimera": "Hecho con aprecio para tu día.",
+      "fotoFondoIndex": 2
+    }
+  ],
+  "fotos": [
+    {
+      "id": "01",
+      "src": "/mary/01.webp",
+      "titulo": "Tu día, tus flores",
+      "etiqueta": "Feliz cumpleaños",
+      "pie": "Entre girasoles y esa sonrisa tuya que no necesita posar para brillar."
+    },
+    {
+      "id": "02",
+      "src": "/mary/02.webp",
+      "titulo": "Radiante",
+      "etiqueta": "Un gran momento",
+      "pie": "Elegante, segura y con todo el paisaje a tu favor. Me da mucho orgullo ver quién eres."
+    },
+    {
+      "id": "03",
+      "src": "/mary/03.webp",
+      "titulo": "Esa mirada tranquila",
+      "etiqueta": "Esencia",
+      "pie": "De esas fotos que dicen mucho sin hacer ruido: calma, autenticidad y tu forma tan propia de ser."
+    },
+    {
+      "id": "04",
+      "src": "/mary/04.webp",
+      "titulo": "Luces cálidas y buena noche",
+      "etiqueta": "Pequeños gustos",
+      "pie": "Porque los momentos sencillos, con algo rico en la mesa y una buena sonrisa, también se guardan."
+    },
+    {
+      "id": "05",
+      "src": "/mary/05.webp",
+      "titulo": "Con alas propias",
+      "etiqueta": "Vuelo alto",
+      "pie": "Ojalá nunca te falten motivos ni impulso para llegar tan lejos como te propongas."
+    },
+    {
+      "id": "06",
+      "src": "/mary/06.webp",
+      "titulo": "Entre flores y calles tranquilas",
+      "etiqueta": "Recorridos",
+      "pie": "Que este nuevo año te regale más paseos bonitos, lugares nuevos y días para disfrutar sin prisa."
+    },
+    {
+      "id": "07",
+      "src": "/mary/07.webp",
+      "titulo": "A tu propio ritmo",
+      "etiqueta": "Calma",
+      "pie": "Sencilla, natural y siempre fiel a ti misma. Eso es lo que más se admira de ti."
+    },
+    {
+      "id": "08",
+      "src": "/mary/08.webp",
+      "titulo": "Cielo abierto",
+      "etiqueta": "Horizonte",
+      "pie": "Con toda la montaña detrás y el cielo despejado: así te deseo este año que empieza."
+    },
+    {
+      "id": "09",
+      "src": "/mary/09.webp",
+      "titulo": "Un paso más adelante",
+      "etiqueta": "Nuevo camino",
+      "pie": "Cruzando hacia una nueva vuelta al sol con firmeza, alegría y todo lo bueno por delante."
+    }
+  ],
+  "interfaz": {
+    "felicitacionFinal": "¡Feliz cumpleaños, Mary!",
+    "botonVelas": "Soplar las velas",
+    "botonReiniciar": "Ver de nuevo",
+    "estadoPausa": "Pausado",
+    "audioNoDisponible": "El audio no está disponible; la proyección continúa.",
+    "controles": {
+      "mostrar": "Mostrar controles",
+      "ocultar": "Ocultar controles",
+      "mostrarAudio": "Mostrar controles de audio",
+      "ocultarAudio": "Ocultar controles de audio",
+      "silenciar": "Silenciar audio",
+      "activarAudio": "Activar audio",
+      "pausar": "Pausar",
+      "reanudar": "Reanudar",
+      "pausarAudio": "Pausar audio",
+      "reanudarAudio": "Reanudar audio",
+      "avanzarEscena": "Avanzar escena",
+      "apagarVela": "Apagar vela {numero}",
+      "velaApagada": "Vela {numero} apagada"
+    }
+  }
+}
