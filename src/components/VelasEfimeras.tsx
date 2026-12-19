@@ -77,9 +77,11 @@ export function VelasEfimeras({
         className="absolute inset-0 bg-linear-to-b from-[#07040E]/80 via-[#07040E]/35 to-[#07040E]/90"
       />
       <div className="relative z-10 flex w-full flex-col items-center">
-      <p className="text-xs font-semibold tracking-[0.22em] text-[#C4B5FD] uppercase sm:text-sm">
-        {etiqueta}
-      </p>
+      {etiqueta && (
+        <p className="text-xs font-semibold tracking-[0.22em] text-[#C4B5FD] uppercase sm:text-sm">
+          {etiqueta}
+        </p>
+      )}
       <h2 className="fuente-serif mt-3 text-3xl font-semibold text-[#F5F2FF] sm:text-5xl">
         {titulo}
       </h2>

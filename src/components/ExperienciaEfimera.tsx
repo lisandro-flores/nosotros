@@ -215,9 +215,11 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               className="absolute inset-x-5 z-10 text-center"
               style={{ bottom: "calc(env(safe-area-inset-bottom) + 2.5rem)" }}
             >
-              <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
-                {TELON_INICIAL.etiqueta}
-              </p>
+              {TELON_INICIAL.etiqueta && (
+                <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                  {TELON_INICIAL.etiqueta}
+                </p>
+              )}
               <h1 className="fuente-serif mt-3 text-3xl leading-tight font-bold">
                 {nivelAnimacion === "high" ? (
                   <SparklesText>
@@ -313,7 +315,9 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               >
                 {escena.tipo === "apertura" && (
                   <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    {escena.etiqueta && (
+                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    )}
                     <h2 className="fuente-serif mt-5 text-4xl font-semibold">{escena.lineaPrincipal}</h2>
                     <p className="mt-5 max-w-sm text-base leading-relaxed text-[#DDD6FE]">{escena.lineaSecundaria}</p>
                   </section>
@@ -340,7 +344,9 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 )}
                 {escena.tipo === "interludio" && (
                   <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    {escena.etiqueta && (
+                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
+                    )}
                     <AnimatePresence mode="wait">
                       <motion.p key={escena.palabras[palabraInterludio]}
                         className="fuente-serif mt-8 text-4xl font-semibold text-[#FDE68A]"
@@ -365,7 +371,9 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 )}
                 {escena.tipo === "cierre" && (
                   <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.titulo}</p>
+                    {escena.titulo && (
+                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.titulo}</p>
+                    )}
                     <h2 className="fuente-serif mt-5 text-4xl font-semibold">
                       {nivelAnimacion === "high" ? (
                         <SparklesText><AuroraText>¡Feliz cumpleaños, Mary!</AuroraText></SparklesText>

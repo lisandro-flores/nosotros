@@ -73,10 +73,9 @@ export type EscenaCine =
 
 /** Cartel que antecede a la proyección: invita a subir el volumen y a pulsar reproducir. */
 export const TELON_INICIAL = {
-  etiqueta: "Proyección especial · Hoy",
+  etiqueta: "",
   titulo: "Para Mary, en su día",
-  subtitulo:
-    "Una historia breve hecha de risas, fotos y buena compañía. Solo por hoy, como en el cine.",
+  subtitulo: "Un momento breve hecho de fotos, música y buenos deseos para hoy.",
   indicacionAudio: "Sube el volumen · Noche de brujas — José Madero",
   textoBoton: "Reproducir",
 } as const;
@@ -90,16 +89,15 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "01-apertura",
     tipo: "apertura",
     duracionMs: 6500,
-    etiqueta: "Proyección especial · Hoy",
+    etiqueta: "",
     lineaPrincipal: "Hoy celebramos a Mary",
-    lineaSecundaria: "Una noche de brujas, risas y buena compañía. Que empiece la función.",
+    lineaSecundaria: "Risas, recuerdos y los mejores deseos para tu nuevo año.",
     fotoFondoIndex: 0,
   },
   {
     id: "02-verso-uno",
     tipo: "verso",
     duracionMs: 7500,
-    etiqueta: "Primer verso",
     texto:
       "Si hay algo que se agradece hoy es tu forma de estar: sencilla, alegre y siempre lista para un plan.",
     fraseDestacada: "Feliz cumpleaños, Mary.",
@@ -109,7 +107,6 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "03-verso-dos",
     tipo: "verso",
     duracionMs: 8000,
-    etiqueta: "Segundo verso",
     texto:
       "Que esta noche traiga conversaciones largas, risas sin prisa y motivos nuevos para sonreír.",
     fraseDestacada: "Por un año lleno de cosas buenas.",
@@ -147,7 +144,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "08-interludio",
     tipo: "interludio",
     duracionMs: 7500,
-    etiqueta: "Interludio · Lo que celebramos",
+    etiqueta: "Lo que celebramos hoy",
     palabras: [
       "Buena vibra",
       "Risa contagiosa",
@@ -196,7 +193,6 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "14-dedicatoria",
     tipo: "verso",
     duracionMs: 8500,
-    etiqueta: "Dedicación",
     texto:
       "Por tu manera de hacer más ligero cualquier encuentro, por tu risa y por estar siempre con la puerta abierta. Hoy va por ti.",
     fraseDestacada: "¡Feliz día, Mary!",
@@ -206,7 +202,7 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "15-deseo",
     tipo: "deseo",
     duracionMs: 8000,
-    etiqueta: "El deseo · Sopla las velas",
+    etiqueta: "",
     titulo: "Pide tu deseo",
     instruccion: "Toma aire y sopla las velas: lo que pidas ahora mismo va en camino.",
     celebracion: "¡Feliz cumpleaños! Que sigan los buenos momentos.",
@@ -216,12 +212,11 @@ export const ESCENAS_CINE: EscenaCine[] = [
     id: "16-cierre",
     tipo: "cierre",
     duracionMs: 9500,
-    titulo: "Fin de la función",
+    titulo: "",
     mensaje:
       "Gracias por hacer de este día una razón para reunirnos y celebrar. Que venga un año de salud, calma y planes bonitos.",
     firma: "Lisandro",
-    notaEfimera:
-      "Este instante se queda en el recuerdo, no en la pantalla: la proyección se disuelve al terminar.",
+    notaEfimera: "Este instante se queda en el recuerdo.",
     fotoFondoIndex: 0,
   },
 ];

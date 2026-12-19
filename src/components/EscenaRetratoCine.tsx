@@ -109,10 +109,7 @@ export function EscenaRetratoCine({
         exit={{ opacity: 0, y: 8 }}
         transition={{ duration: 0.65, ease: "easeOut" }}
       >
-        <p className="text-xs font-semibold tracking-[0.18em] text-[#C4B5FD] uppercase">
-          {foto.etiqueta}
-        </p>
-        <h2 className="fuente-serif mt-1 text-xl font-semibold text-[#F5F2FF] sm:text-2xl">
+        <h2 className="fuente-serif text-xl font-semibold text-[#F5F2FF] sm:text-2xl">
           {foto.titulo}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#DDD6FE] sm:text-base">{foto.pie}</p>

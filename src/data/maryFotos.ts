@@ -26,7 +26,7 @@ export const FOTOS_MARY: FotoMary[] = [
     h: 1280,
     orientacion: "vertical",
     titulo: "Mary, protagonista hoy",
-    etiqueta: "Portada · Cumpleaños",
+    etiqueta: "Hoy es tu día",
     pie: "Hoy celebramos tu alegría, tu estilo propio y toda la buena energía que compartes.",
     destacada: true,
   },
@@ -82,7 +82,7 @@ export const FOTOS_MARY: FotoMary[] = [
     h: 720,
     orientacion: "horizontal",
     titulo: "Mirando hacia adelante",
-    etiqueta: "Panorama",
+    etiqueta: "Nuevo horizonte",
     pie: "Que vengan muchos paisajes nuevos, planes bonitos y razones de sobra para sonreír.",
   },
   {
@@ -115,7 +115,7 @@ export const FOTOS_MARY: FotoMary[] = [
     h: 1280,
     orientacion: "vertical",
     titulo: "Que sigan los buenos momentos",
-    etiqueta: "Gran final",
+    etiqueta: "Nuevo año",
     pie: "Ojalá este nuevo año te sorprenda con salud, calma y proyectos que te ilusionen.",
   },
 ];
