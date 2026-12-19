@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Cake, Camera, Flame, PartyPopper, RotateCcw, Sparkles } from "lucide-react";
 import { FOTOS_PLANAS, PASTEL_CONFIG } from "../data/cumpleanos";
+import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
 import { Aparecer } from "./Aparecer";
 import { BorderBeam } from "./ui/BorderBeam";
 import { LightRays } from "./ui/LightRays";
@@ -23,16 +24,18 @@ export function PastelInteractivo({
   onCelebrarVelas,
   onAbrirAlbum,
   onReiniciar,
+  nivelAnimacion,
 }: {
   onSoplarVela: () => void;
   onCelebrarVelas: () => void;
   onAbrirAlbum: () => void;
   onReiniciar: () => void;
+  nivelAnimacion: NivelAnimacion;
 }) {
   const [velasEncendidas, setVelasEncendidas] = useState<boolean[]>([true, true, true]);
   const [humoActivo, setHumoActivo] = useState<boolean[]>([false, false, false]);
   const timeoutsRef = useRef<number[]>([]);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = Boolean(useReducedMotion()) || nivelAnimacion === "none";
 
   const apagadas = velasEncendidas.filter((encendida) => !encendida).length;
   const encendidasCount = TOTAL_VELAS - apagadas;
@@ -87,7 +90,7 @@ export function PastelInteractivo({
       data-parada-climax
       className="relative isolate flex min-h-[min(85dvh,680px)] flex-col items-center justify-center overflow-hidden py-10"
     >
-      {todasApagadas && (
+      {todasApagadas && nivelAnimacion === "high" && (
         <LightRays
           count={5}
           color="rgba(245, 196, 81, 0.2)"
@@ -96,9 +99,15 @@ export function PastelInteractivo({
         />
       )}
       <Aparecer className="relative z-10 w-full">
-        <ShineBorder className="mx-auto max-w-2xl rounded-3xl p-px">
-          <div className="tarjeta-editorial relative overflow-hidden rounded-[calc(1.5rem-1px)] p-6 text-center sm:p-10">
+        <div className="surface-solid relative mx-auto max-w-2xl overflow-hidden rounded-2xl p-6 text-center sm:p-10">
+          {nivelAnimacion === "high" && (
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              <ShineBorder className="h-full w-full rounded-2xl" />
+            </div>
+          )}
+          {nivelAnimacion === "high" && (
             <BorderBeam size={115} duration={9} colorFrom="#A78BFA" colorTo="#F5C451" />
+          )}
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-300/22 bg-[#1F1534] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
             <Cake className="h-3.5 w-3.5 text-[#F5C451]" aria-hidden />
@@ -137,7 +146,10 @@ export function PastelInteractivo({
                       scale: encendidasCount > 0 ? 0.92 + encendidasCount * 0.04 : 0.85,
                     }
               }
-              transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: nivelAnimacion === "none" ? 0 : reduceMotion ? 0.15 : 0.45,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               className="pointer-events-none absolute -inset-x-6 -top-8 bottom-4 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(167,139,250,0.42)_0%,rgba(245,196,81,0.2)_45%,transparent_74%)] blur-2xl"
             />
 
@@ -263,10 +275,24 @@ export function PastelInteractivo({
               {!todasApagadas ? (
                 <motion.div
                   key="cta-soplar"
-                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  initial={
+                    nivelAnimacion === "none"
+                      ? false
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 8 }
+                  }
                   animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: reduceMotion ? 0.15 : 0.25 }}
+                  exit={
+                    nivelAnimacion === "none"
+                      ? undefined
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -8 }
+                  }
+                  transition={{
+                    duration: nivelAnimacion === "none" ? 0 : reduceMotion ? 0.15 : 0.25,
+                  }}
                 >
                   <button
                     type="button"
@@ -280,10 +306,25 @@ export function PastelInteractivo({
               ) : (
                 <motion.div
                   key="brindis-final"
-                  initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 12 }}
+                  initial={
+                    nivelAnimacion === "none"
+                      ? false
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.96, y: 12 }
+                  }
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                  transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  exit={
+                    nivelAnimacion === "none"
+                      ? undefined
+                      : reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -8 }
+                  }
+                  transition={{
+                    duration: nivelAnimacion === "none" ? 0 : reduceMotion ? 0.15 : 0.45,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
                   className="mx-auto max-w-lg rounded-2xl border border-violet-300/25 bg-gradient-to-br from-[#211538] via-[#170F29] to-[#110B1F] p-6 shadow-xl shadow-black/55"
                 >
                   <Sparkles className="mx-auto mb-2.5 h-6 w-6 text-[#F5C451]" aria-hidden />
@@ -325,8 +366,7 @@ export function PastelInteractivo({
               )}
             </AnimatePresence>
           </div>
-          </div>
-        </ShineBorder>
+        </div>
       </Aparecer>
     </section>
   );

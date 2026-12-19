@@ -8,7 +8,7 @@ import {
 } from "../data/cumpleanos";
 import { Aparecer } from "./Aparecer";
 import { MazoFotosMary } from "./MazoFotosMary";
-import { Backlight } from "./ui/Backlight";
+import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
 import { GlareHover } from "./ui/GlareHover";
 import { Lens } from "./ui/Lens";
 import { Marquee } from "./ui/Marquee";
@@ -20,10 +20,44 @@ const fotoDestacada = FOTOS_MARY[indiceDestacada];
 export function GaleriaMaryMCP({
   onAbrirFoto,
   onAbrirAlbum,
+  nivelAnimacion,
 }: {
   onAbrirFoto: (indice: number) => void;
   onAbrirAlbum: () => void;
+  nivelAnimacion: NivelAnimacion;
 }) {
+  const miniaturas = FOTOS_MARY.map((foto, indice) => (
+    <GlareHover
+      key={foto.id}
+      className="surface-solid w-36 shrink-0 snap-start rounded-2xl p-1 sm:w-44"
+      color="#FDE68A"
+      opacity={0.24}
+    >
+      <button
+        type="button"
+        onClick={() => onAbrirFoto(indice)}
+        aria-label={`Abrir foto ${indice + 1}: ${foto.titulo}`}
+        className="block w-full overflow-hidden rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C451] touch-manipulation"
+      >
+        <div
+          className={`w-full overflow-hidden ${foto.orientacion === "horizontal" ? "aspect-video" : "aspect-[3/4]"}`}
+        >
+          <img
+            src={foto.thumb}
+            alt=""
+            loading="lazy"
+            className={`h-full w-full object-cover ${
+              foto.orientacion === "vertical" ? "object-[50%_22%]" : "object-center"
+            }`}
+          />
+        </div>
+        <span className="block truncate px-2.5 py-2 text-xs font-semibold text-[#DDD6FE]">
+          {foto.etiqueta}
+        </span>
+      </button>
+    </GlareHover>
+  ));
+
   return (
     <section id="seccion-recuerdos" className="min-w-0 overflow-hidden py-12 sm:py-16">
       <Aparecer className="mb-10 text-center">
@@ -40,10 +74,15 @@ export function GaleriaMaryMCP({
       </Aparecer>
 
       <Aparecer className="relative mx-auto mb-12 max-w-3xl px-1 sm:mb-16">
-        <Backlight className="-inset-8 opacity-45">
-          <circle cx="200" cy="100" r="52" fill="#A78BFA" />
-        </Backlight>
-        <ShineBorder className="relative z-10 rounded-3xl border border-violet-300/25 bg-[#171026] p-1.5 shadow-2xl shadow-black/50">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -inset-8 rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(167, 139, 250, 0.2) 0%, rgba(139, 92, 246, 0.08) 48%, transparent 76%)",
+          }}
+        />
+        <div className="surface-solid relative z-10 rounded-2xl p-1.5 shadow-2xl shadow-black/50">
           <Lens
             ariaLabel={`Ampliación de ${fotoDestacada.titulo}`}
             lensSize={170}
@@ -81,7 +120,12 @@ export function GaleriaMaryMCP({
               </span>
             </button>
           </Lens>
-        </ShineBorder>
+          {nivelAnimacion === "high" && (
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              <ShineBorder className="h-full w-full rounded-2xl" />
+            </div>
+          )}
+        </div>
       </Aparecer>
 
       <div data-parada-foto="0" className="mx-auto min-w-0 max-w-3xl">
@@ -93,7 +137,7 @@ export function GaleriaMaryMCP({
             Arrastra las fotos o usa las flechas para recorrerlas.
           </p>
         </Aparecer>
-        <MazoFotosMary onAbrirFoto={onAbrirFoto} />
+        <MazoFotosMary onAbrirFoto={onAbrirFoto} nivelAnimacion={nivelAnimacion} />
       </div>
 
       <Aparecer className="mt-16">
@@ -104,37 +148,15 @@ export function GaleriaMaryMCP({
           className="relative min-w-0"
           style={{ maskImage: "linear-gradient(to right, transparent, black 7%, black 93%, transparent)" }}
         >
-          <Marquee pauseOnHover className="py-3" repeat={3}>
-            {FOTOS_MARY.map((foto, indice) => (
-              <GlareHover
-                key={foto.id}
-                className="w-36 shrink-0 rounded-2xl border border-violet-300/20 bg-[#171026] p-1 shadow-xl shadow-black/40 sm:w-44"
-                color="#FDE68A"
-                opacity={0.24}
-              >
-                <button
-                  type="button"
-                  onClick={() => onAbrirFoto(indice)}
-                  aria-label={`Abrir foto ${indice + 1}: ${foto.titulo}`}
-                  className="block w-full overflow-hidden rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C451] touch-manipulation"
-                >
-                  <div className={`w-full overflow-hidden ${foto.orientacion === "horizontal" ? "aspect-video" : "aspect-[3/4]"}`}>
-                    <img
-                      src={foto.thumb}
-                      alt=""
-                      loading="lazy"
-                      className={`h-full w-full object-cover ${
-                        foto.orientacion === "vertical" ? "object-[50%_22%]" : "object-center"
-                      }`}
-                    />
-                  </div>
-                  <span className="block truncate px-2.5 py-2 text-xs font-semibold text-[#DDD6FE]">
-                    {foto.etiqueta}
-                  </span>
-                </button>
-              </GlareHover>
-            ))}
-          </Marquee>
+          {nivelAnimacion === "high" ? (
+            <Marquee pauseOnHover className="py-3" repeat={3}>
+              {miniaturas}
+            </Marquee>
+          ) : (
+            <div className="flex gap-4 overflow-x-auto pb-2 snap-x">
+              {miniaturas}
+            </div>
+          )}
         </div>
       </Aparecer>
 

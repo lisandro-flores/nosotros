@@ -78,7 +78,7 @@ export function Visor({
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: reduceMotion ? 0.12 : 0.25, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed inset-0 z-[70] flex flex-col bg-[#080510]/96 text-[#F5F2FF] backdrop-blur-md"
+      className="fixed inset-0 z-[70] flex flex-col bg-[#080510]/94 text-[#F5F2FF]"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
       onTouchStart={(e) => {
         inicioX.current = e.touches[0].clientX;
@@ -90,7 +90,7 @@ export function Visor({
         if (Math.abs(delta) > 50) (delta < 0 ? siguiente : anterior)();
       }}
     >
-      <div className="mx-auto flex w-full max-w-4xl items-center justify-between px-4 py-3">
+      <div className="surface-glass mx-auto flex w-full max-w-4xl items-center justify-between rounded-xl px-4 py-3">
         <span className="text-sm font-medium text-[#DDD6FE] tabular-nums">
           {indice + 1} / {total}
         </span>
@@ -110,7 +110,7 @@ export function Visor({
           type="button"
           onClick={anterior}
           aria-label="Foto anterior"
-          className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#171026]/85 text-[#F5F2FF] backdrop-blur-sm transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:left-4 touch-manipulation"
+          className="absolute top-1/2 left-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#150E22] text-[#F5F2FF] transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:left-4 touch-manipulation"
         >
           <ChevronLeft className="h-6 w-6 text-[#DDD6FE]" />
         </button>
@@ -118,13 +118,13 @@ export function Visor({
           type="button"
           onClick={siguiente}
           aria-label="Foto siguiente"
-          className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#171026]/85 text-[#F5F2FF] backdrop-blur-sm transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:right-4 touch-manipulation"
+          className="absolute top-1/2 right-2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-violet-300/22 bg-[#150E22] text-[#F5F2FF] transition hover:border-violet-300/45 hover:bg-[#23183A] active:scale-90 sm:right-4 touch-manipulation"
         >
           <ChevronRight className="h-6 w-6 text-[#DDD6FE]" />
         </button>
       </div>
 
-      <div className="mx-auto w-full max-w-xl px-6 py-4 text-center">
+      <div className="surface-glass mx-auto w-full max-w-xl rounded-xl px-6 py-4 text-center">
         <p className="text-xs tracking-[0.2em] text-[#F5C451] uppercase">{foto.etiqueta}</p>
         <p className="fuente-serif mt-0.5 text-lg text-[#F5F2FF] sm:text-xl">{foto.titulo}</p>
         <p className="mt-1 text-sm leading-relaxed text-[#C4B9DB]">{foto.pie}</p>

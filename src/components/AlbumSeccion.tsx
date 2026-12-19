@@ -62,7 +62,11 @@ export function AlbumSeccion({
             <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 md:columns-4 lg:gap-5">
               {cap.fotos.map((foto, i) => (
                 <BlurFade key={foto.id} inView className="mb-3 break-inside-avoid sm:mb-4">
-                  <GlareHover className="rounded-xl" color="#FDE68A" opacity={0.2}>
+                  <GlareHover
+                    className="surface-solid rounded-2xl p-1"
+                    color="#FDE68A"
+                    opacity={0.2}
+                  >
                     <Miniatura
                       foto={foto}
                       etiqueta={`Ver foto ${foto.id}: ${foto.titulo}`}

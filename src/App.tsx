@@ -20,6 +20,7 @@ import {
   tocarSoplido,
 } from "./utils/sonidoFestivo";
 import { useHistorialCapas } from "./hooks/useHistorialCapas";
+import { useNivelAnimacion } from "./hooks/useNivelAnimacion";
 import { useWakeLock } from "./hooks/useWakeLock";
 
 import { DestellosDeFondo } from "./components/DestellosDeFondo";
@@ -43,6 +44,9 @@ function esPreviewRecorrido(): boolean {
 }
 
 export default function App() {
+  const { nivel: nivelAnimacion, cambiarNivel: cambiarNivelAnimacion } = useNivelAnimacion();
+  const reduceMotion = useReducedMotion();
+  const movimientoReducido = nivelAnimacion === "none" || Boolean(reduceMotion);
   const previewInicial = esPreviewRecorrido();
 
   const [fase, setFase] = useState<Fase>(previewInicial ? "abierto" : "bloqueado");
@@ -53,28 +57,29 @@ export default function App() {
   const [silenciado, setSilenciado] = useState(false);
 
   const [modoAuto, setModoAuto] = useState(
-    previewInicial ? false : MODO_AUTOMATICO_INICIAL,
+    previewInicial || movimientoReducido ? false : MODO_AUTOMATICO_INICIAL,
   );
-  const [cartaCompleta, setCartaCompleta] = useState(previewInicial);
-  const [forzarCartaCompleta, setForzarCartaCompleta] = useState(previewInicial);
+  const [cartaCompleta, setCartaCompleta] = useState(previewInicial || movimientoReducido);
+  const [forzarCartaCompleta, setForzarCartaCompleta] = useState(
+    previewInicial || movimientoReducido,
+  );
   const [recorridoTerminado, setRecorridoTerminado] = useState(false);
   const [claveCarta, setClaveCarta] = useState(0);
   const [clavePastel, setClavePastel] = useState(0);
 
   const paradasFotosRef = useRef<Set<number>>(new Set());
   const timeoutsRef = useRef<number[]>([]);
-  const reduceMotion = useReducedMotion();
 
   const abierto = fase === "abierto";
-  const modoCineEfectivo = modoAuto && !reduceMotion;
+  const modoCineEfectivo = modoAuto && !movimientoReducido;
 
-  // Si el usuario prefiere reducir movimiento, desactiva Modo Cine y muestra la carta completa
+  // Sin movimiento: desactiva Modo Cine y muestra la carta completa
   useEffect(() => {
-    if (!reduceMotion) return;
+    if (!movimientoReducido) return;
     setModoAuto(false);
     setForzarCartaCompleta(true);
     setCartaCompleta(true);
-  }, [reduceMotion]);
+  }, [movimientoReducido]);
 
   // Mantiene la pantalla activa solo en la vista principal mientras corre Modo Cine
   useWakeLock(abierto && vista === "celebracion" && modoCineEfectivo && !recorridoTerminado);
@@ -279,7 +284,7 @@ export default function App() {
   };
 
   const alternarModoAuto = () => {
-    if (reduceMotion) return;
+    if (movimientoReducido) return;
     const nuevo = !modoAuto;
     setModoAuto(nuevo);
     if (nuevo) {
@@ -294,10 +299,10 @@ export default function App() {
     setVista("celebracion");
     paradasFotosRef.current.clear();
     setRecorridoTerminado(false);
-    const usarCine = !reduceMotion && MODO_AUTOMATICO_INICIAL;
+    const usarCine = !movimientoReducido && MODO_AUTOMATICO_INICIAL;
     setModoAuto(usarCine);
-    setCartaCompleta(Boolean(reduceMotion));
-    setForzarCartaCompleta(Boolean(reduceMotion));
+    setCartaCompleta(movimientoReducido);
+    setForzarCartaCompleta(movimientoReducido);
     setClaveCarta((k) => k + 1);
     setClavePastel((k) => k + 1);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -343,9 +348,9 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={nivelAnimacion === "none" ? "always" : "user"}>
       <div className="fondo-editorial relative min-h-dvh overflow-x-hidden font-sans text-[#F5F2FF] antialiased">
-        <DestellosDeFondo count={16} />
+        {nivelAnimacion === "high" && <DestellosDeFondo count={16} />}
         {abierto && <ScrollProgress className="z-[60]" />}
 
         <BarraCumpleanos
@@ -354,7 +359,9 @@ export default function App() {
           seccionActiva={seccionActiva}
           silenciado={silenciado}
           modoAuto={modoCineEfectivo}
-          reduceMotion={Boolean(reduceMotion)}
+          nivelAnimacion={nivelAnimacion}
+          reduceMotion={movimientoReducido}
+          onCambiarNivelAnimacion={cambiarNivelAnimacion}
           onAlternarSonido={() => setSilenciado((s) => !s)}
           onAlternarModoAuto={alternarModoAuto}
           onCambiarVista={cambiarVista}
@@ -369,43 +376,56 @@ export default function App() {
             vista === "album" ? "max-w-6xl" : "max-w-4xl"
           } ${abierto ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0"}`}
         >
-          <LightRays count={6} color="rgba(167, 139, 250, 0.12)" className="z-0 opacity-60" />
+          {nivelAnimacion === "high" && (
+            <LightRays count={6} color="rgba(167, 139, 250, 0.12)" className="z-0 opacity-60" />
+          )}
           <div className="relative z-10">
             {vista === "celebracion" ? (
               <>
               {/* Cabecera compacta del recorrido con el único <h1> de la vista */}
               <header className="mx-auto max-w-2xl pt-2 pb-2 text-center">
                 <h1 className="fuente-serif text-2xl leading-tight font-bold tracking-tight text-[#F5F2FF] sm:text-4xl">
-                  <SparklesText>
+                  {nivelAnimacion === "high" ? (
+                    <SparklesText>
+                      <AuroraText>{TITULO_PORTADA}</AuroraText>
+                    </SparklesText>
+                  ) : (
                     <AuroraText>{TITULO_PORTADA}</AuroraText>
-                  </SparklesText>
+                  )}
                 </h1>
                 <p className="mt-2 text-sm text-[#DDD6FE] sm:text-base">
-                  <WordRotate words={FRASES_ROTATIVAS_HOY} />
+                  {nivelAnimacion === "high" ? (
+                    <WordRotate words={FRASES_ROTATIVAS_HOY} />
+                  ) : (
+                    <span>{FRASES_ROTATIVAS_HOY[0]}</span>
+                  )}
                 </p>
               </header>
 
               <CartaCumpleanos
-                key={claveCarta}
+                key={`carta-${claveCarta}`}
                 abierto={abierto}
                 modoAuto={modoCineEfectivo}
                 forzarCompleta={forzarCartaCompleta}
+                nivelAnimacion={nivelAnimacion}
                 onCartaCompleta={manejarCartaCompleta}
               />
 
-              <BentoEspecial onNuevoDeseo={celebrarDeseoBento} />
+              <BentoEspecial onNuevoDeseo={celebrarDeseoBento} nivelAnimacion={nivelAnimacion} />
 
               <GaleriaMaryMCP
                 onAbrirFoto={(indice) => setVisor(indice)}
                 onAbrirAlbum={() => cambiarVista("album")}
+                nivelAnimacion={nivelAnimacion}
               />
 
               <PastelInteractivo
-                key={clavePastel}
+                key={`pastel-${clavePastel}`}
                 onSoplarVela={manejarSoplarVela}
                 onCelebrarVelas={manejarCelebrarVelas}
                 onAbrirAlbum={() => cambiarVista("album")}
                 onReiniciar={reiniciarRecorrido}
+                nivelAnimacion={nivelAnimacion}
               />
               </>
             ) : (
@@ -421,6 +441,7 @@ export default function App() {
         {overlayMontado && (
           <OverlayCumpleanos
             fase={fase}
+            nivelAnimacion={nivelAnimacion}
             onComenzar={comenzarRecorrido}
             onSaltarIntro={saltarIntro}
             onAvanzarPrologo={avanzarDesdePrologo}

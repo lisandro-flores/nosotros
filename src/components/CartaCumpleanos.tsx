@@ -11,6 +11,7 @@ import {
   FRASES_DESTACADAS,
   TIEMPO_POR_PARRAFO_MS,
 } from "../data/cumpleanos";
+import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
 import { BorderBeam } from "./ui/BorderBeam";
 import { ShineBorder } from "./ui/ShineBorder";
 
@@ -39,33 +40,36 @@ export function CartaCumpleanos({
   abierto,
   modoAuto,
   forzarCompleta,
+  nivelAnimacion,
   onCartaCompleta,
 }: {
   abierto: boolean;
   modoAuto: boolean;
   forzarCompleta: boolean;
+  nivelAnimacion: NivelAnimacion;
   onCartaCompleta: () => void;
 }) {
   const reduceMotion = useReducedMotion();
+  const movimientoReducido = nivelAnimacion === "none" || Boolean(reduceMotion);
   const total = CARTA_PARRAFOS.length;
   const [parrafosVisibles, setParrafosVisibles] = useState(
-    forzarCompleta || reduceMotion ? total : 1,
+    forzarCompleta || movimientoReducido ? total : 1,
   );
   const completa = parrafosVisibles >= total;
 
   useEffect(() => {
-    if (forzarCompleta || reduceMotion) {
+    if (forzarCompleta || movimientoReducido) {
       setParrafosVisibles(total);
     }
-  }, [forzarCompleta, reduceMotion, total]);
+  }, [forzarCompleta, movimientoReducido, total]);
 
   useEffect(() => {
-    if (!abierto || !modoAuto || completa || reduceMotion) return;
+    if (!abierto || !modoAuto || completa || movimientoReducido) return;
     const timer = window.setTimeout(() => {
       setParrafosVisibles((n) => Math.min(total, n + 1));
     }, TIEMPO_POR_PARRAFO_MS);
     return () => window.clearTimeout(timer);
-  }, [abierto, modoAuto, completa, parrafosVisibles, reduceMotion, total]);
+  }, [abierto, modoAuto, completa, parrafosVisibles, movimientoReducido, total]);
 
   useEffect(() => {
     if (completa) {
@@ -79,14 +83,20 @@ export function CartaCumpleanos({
 
   return (
     <section id="seccion-mensaje" className="py-6 sm:py-10">
-      <ShineBorder className="mx-auto max-w-2xl rounded-3xl p-px">
-        <motion.article
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduceMotion ? 0.15 : 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="tarjeta-editorial relative overflow-hidden rounded-[calc(1.5rem-1px)] p-6 transition hover:border-violet-300/40 sm:p-9 md:p-11"
-        >
+      <motion.article
+        initial={movimientoReducido ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: movimientoReducido ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="surface-solid relative mx-auto max-w-2xl overflow-hidden rounded-2xl p-6 transition hover:border-violet-300/40 sm:p-9 md:p-11"
+      >
+        {nivelAnimacion === "high" && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <ShineBorder className="h-full w-full rounded-2xl" />
+          </div>
+        )}
+        {nivelAnimacion === "high" && (
           <BorderBeam size={110} duration={10} colorFrom="#A78BFA" colorTo="#F5C451" />
+        )}
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-white/[0.04] px-3.5 py-1 text-xs font-semibold tracking-[0.18em] text-[#DDD6FE] uppercase">
@@ -144,8 +154,7 @@ export function CartaCumpleanos({
             )}
           </div>
         )}
-        </motion.article>
-      </ShineBorder>
+      </motion.article>
     </section>
   );
 }

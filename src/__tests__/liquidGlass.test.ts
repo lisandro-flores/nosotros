@@ -11,7 +11,24 @@ import {
 } from "../hooks/useNivelAnimacion";
 
 const css = readFileSync(resolve("src/styles/liquidGlass.css"), "utf8");
+const animationsCss = readFileSync(resolve("src/styles/animations.css"), "utf8");
 const html = readFileSync(resolve("index.html"), "utf8");
+const archivosActivos = [
+  "src/App.tsx",
+  "src/components/BarraCumpleanos.tsx",
+  "src/components/OverlayCumpleanos.tsx",
+  "src/components/Visor.tsx",
+  "src/components/GaleriaMaryMCP.tsx",
+  "src/components/BentoEspecial.tsx",
+  "src/components/CartaCumpleanos.tsx",
+  "src/components/MazoFotosMary.tsx",
+  "src/components/PastelInteractivo.tsx",
+  "src/components/AlbumSeccion.tsx",
+] as const;
+
+function leerFuenteActiva(ruta: (typeof archivosActivos)[number]): string {
+  return readFileSync(resolve(ruta), "utf8");
+}
 
 type Regla = { selector: string; cuerpo: string };
 
@@ -23,6 +40,60 @@ function reglasDe(texto: string): Regla[] {
 }
 
 describe("Sistema Soft Liquid Glass (Amatista Nocturna)", () => {
+  it("no usa Backlight ni refracción SVG en componentes activos", () => {
+    for (const ruta of archivosActivos) {
+      const fuente = leerFuenteActiva(ruta);
+      expect(fuente, ruta).not.toContain("Backlight");
+      expect(fuente, ruta).not.toContain("filter: url(#");
+    }
+  });
+
+  it("mantiene .tarjeta-editorial sólida y contenida", () => {
+    const tarjetaEditorial = animationsCss.match(/\.tarjeta-editorial\s*\{([^}]*)\}/);
+    expect(tarjetaEditorial).not.toBeNull();
+    expect(tarjetaEditorial?.[1]).not.toContain("backdrop-filter");
+    expect(tarjetaEditorial?.[1]).toContain("var(--surface-bg, #150e22)");
+    expect(tarjetaEditorial?.[1]).toContain(
+      "var(--surface-border, rgba(196, 181, 253, 0.22))",
+    );
+    expect(tarjetaEditorial?.[1]).toContain(
+      "var(--surface-shadow, 0 1px 2px rgb(5 2 14 / 0.36))",
+    );
+  });
+
+  it("reserva surface-glass para la capa funcional y no deja blur residual", () => {
+    for (const ruta of [
+      "src/components/BarraCumpleanos.tsx",
+      "src/components/OverlayCumpleanos.tsx",
+      "src/components/Visor.tsx",
+    ] as const) {
+      const fuente = leerFuenteActiva(ruta);
+      expect(fuente, ruta).toContain("surface-glass");
+      expect(fuente, ruta).not.toContain("backdrop-blur-");
+    }
+  });
+
+  it("mantiene sólidas las tarjetas de contenido sin utilidades de blur", () => {
+    for (const ruta of [
+      "src/components/CartaCumpleanos.tsx",
+      "src/components/BentoEspecial.tsx",
+      "src/components/GaleriaMaryMCP.tsx",
+      "src/components/MazoFotosMary.tsx",
+      "src/components/AlbumSeccion.tsx",
+      "src/components/PastelInteractivo.tsx",
+    ] as const) {
+      const fuente = leerFuenteActiva(ruta);
+      expect(fuente, ruta).toContain("surface-solid");
+      expect(fuente, ruta).not.toContain("backdrop-blur-");
+    }
+  });
+
+  it("monta una sola preferencia de nivel de animación en App", () => {
+    expect(leerFuenteActiva("src/App.tsx")).toMatch(
+      /const\s+\{\s*nivel:\s*nivelAnimacion,\s*cambiarNivel:\s*cambiarNivelAnimacion\s*\}\s*=\s*useNivelAnimacion\(\)/,
+    );
+  });
+
   it("define los tokens de radios, superficie sólida y vidrio con opacidad >= 0.84", () => {
     for (const token of [
       "--radius-surface",
