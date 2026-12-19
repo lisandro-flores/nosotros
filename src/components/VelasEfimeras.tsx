@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { dispararConfetiCumpleanos } from "../utils/confetti";
 import { tocarSoplido } from "../utils/sonidoFestivo";
 import type { NivelAnimacion } from "../hooks/useNivelAnimacion";
 import { FOTOS_MARY } from "../data/maryFotos";
+import { TextoCinetico } from "./TextoCinetico";
 
 interface VelasEfimerasProps {
   etiqueta: string;
@@ -30,6 +32,9 @@ export function VelasEfimeras({
   const [velasEncendidas, setVelasEncendidas] = useState(VELAS_INICIALES);
   const [celebrando, setCelebrando] = useState(false);
   const completadoRef = useRef(false);
+  const reduceMotion = useReducedMotion();
+  const puedeAnimar = nivelAnimacion !== "none" && !reduceMotion;
+  const puedeAnimarFlama = nivelAnimacion === "high" && !reduceMotion;
 
   useEffect(() => {
     if (!celebrando) return;
@@ -93,21 +98,37 @@ export function VelasEfimeras({
 
       <div className="my-9 flex items-end justify-center gap-3 sm:my-11 sm:gap-5">
         {velasEncendidas.map((encendida, indice) => (
-          <button
+          <motion.button
             key={indice}
             type="button"
             className="flex min-h-14 min-w-11 flex-col items-center justify-end touch-manipulation disabled:cursor-default"
             aria-label={encendida ? `Apagar vela ${indice + 1}` : `Vela ${indice + 1} apagada`}
             aria-pressed={!encendida}
             disabled={!encendida || celebrando}
+            whileTap={puedeAnimar ? { scale: 0.93 } : undefined}
+            transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
             onClick={() => apagarVela(indice)}
           >
-            {encendida && (
-              <span
+            <AnimatePresence initial={false}>
+              {encendida && (
+                <motion.span
+                  key="flama"
+                  aria-hidden="true"
+                  className={`mb-1 h-5 w-3 rounded-full bg-[#FDE68A] shadow-[0_0_16px_5px_rgba(245,196,81,0.42)] ${
+                    puedeAnimarFlama ? "flama-vela" : ""
+                  }`}
+                  exit={{ opacity: 0, scale: 0.2, y: -6 }}
+                  transition={{ type: "spring", visualDuration: 0.2, bounce: 0.08 }}
+                />
+              )}
+            </AnimatePresence>
+            {!encendida && puedeAnimar && (
+              <motion.span
                 aria-hidden="true"
-                className={`mb-1 h-5 w-3 rounded-full bg-[#FDE68A] shadow-[0_0_16px_5px_rgba(245,196,81,0.42)] ${
-                  nivelAnimacion === "high" ? "flama-vela" : ""
-                }`}
+                className="mb-1 h-5 w-3 rounded-full bg-[#DDD6FE]/35"
+                initial={{ opacity: 0.65, y: 0, scale: 0.7 }}
+                animate={{ opacity: 0, y: -26, scale: 1.5 }}
+                transition={{ duration: 0.95, ease: "easeOut" }}
               />
             )}
             <span
@@ -116,22 +137,40 @@ export function VelasEfimeras({
                 encendida ? "" : "opacity-55"
               }`}
             />
-          </button>
+          </motion.button>
         ))}
       </div>
 
       {celebrando ? (
-        <p role="status" className="fuente-serif max-w-xl text-xl text-[#FDE68A] sm:text-2xl">
-          {celebracion}
-        </p>
+        <>
+          {puedeAnimar && (
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 z-0 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(253,230,138,0.36),transparent_68%)]"
+              initial={{ scale: 0.65, opacity: 0 }}
+              animate={{ scale: 1.35, opacity: [0, 0.5, 0] }}
+              transition={{ duration: 1.1, ease: "easeOut" }}
+            />
+          )}
+          <div role="status">
+            <TextoCinetico
+              as="p"
+              className="fuente-serif max-w-xl text-xl text-[#FDE68A] sm:text-2xl"
+              texto={celebracion}
+              nivelAnimacion={nivelAnimacion}
+            />
+          </div>
+        </>
       ) : (
-        <button
+        <motion.button
           type="button"
           className="surface-solid min-h-12 rounded-full border border-violet-300/30 px-6 py-3 text-sm font-semibold text-[#F5F2FF] transition-colors hover:border-violet-200/60 hover:bg-[#211631] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#A78BFA] touch-manipulation"
+          whileTap={puedeAnimar ? { scale: 0.93 } : undefined}
+          transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
           onClick={completarVelas}
         >
           Soplar las velas
-        </button>
+        </motion.button>
       )}
       </div>
     </section>

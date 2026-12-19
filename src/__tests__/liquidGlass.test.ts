@@ -18,6 +18,7 @@ const vistasActivas = [
   "src/components/ExperienciaEfimera.tsx",
   "src/components/EscenaRetratoCine.tsx",
   "src/components/VelasEfimeras.tsx",
+  "src/components/TextoCinetico.tsx",
 ] as const;
 
 function leerFuenteActiva(ruta: string): string {
@@ -45,6 +46,20 @@ describe("Sistema Soft Liquid Glass (Amatista Nocturna)", () => {
   it("no usa utilidades sueltas de blur en las vistas activas", () => {
     for (const ruta of vistasActivas) {
       expect(leerFuenteActiva(ruta), ruta).not.toContain("backdrop-blur-");
+    }
+  });
+
+  it("usa MotionValues para los progresos y no importa framer-motion", () => {
+    const retrato = leerFuenteActiva("src/components/EscenaRetratoCine.tsx");
+    const experiencia = leerFuenteActiva("src/components/ExperienciaEfimera.tsx");
+    expect(retrato).toContain("useMotionValue");
+    expect(retrato).toContain("useTransform");
+    expect(retrato).not.toContain("setAvance");
+    expect(experiencia).toContain("useMotionValue");
+    expect(experiencia).not.toContain("setFraccionEscena");
+
+    for (const ruta of vistasActivas) {
+      expect(leerFuenteActiva(ruta), ruta).not.toMatch(/from\s+["']framer-motion["']/);
     }
   });
 

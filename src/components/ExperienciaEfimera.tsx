@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { ChevronRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import {
   ESCENAS_CINE,
@@ -17,6 +17,7 @@ import { Meteors } from "./ui/Meteors";
 import { ShimmerButton } from "./ui/ShimmerButton";
 import { SparklesText } from "./ui/SparklesText";
 import { EscenaRetratoCine } from "./EscenaRetratoCine";
+import { TextoCinetico } from "./TextoCinetico";
 import { VelasEfimeras } from "./VelasEfimeras";
 
 interface ExperienciaEfimeraProps {
@@ -27,11 +28,14 @@ type EstadoExperiencia = "telon" | "reproduciendo" | "finalizado";
 
 export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) {
   const audio = useAudioCine();
+  const reduceMotion = useReducedMotion();
+  const progresoEscenaMV = useMotionValue(0);
   const [estado, setEstado] = useState<EstadoExperiencia>("telon");
   const [indiceEscena, setIndiceEscena] = useState(0);
-  const [fraccionEscena, setFraccionEscena] = useState(0);
+  const [palabraInterludio, setPalabraInterludio] = useState<number>(0);
   const [pausado, setPausado] = useState(false);
   const transcurridoRef = useRef(0);
+  const ultimoIndiceRef = useRef(0);
   const holdTimerRef = useRef<number | null>(null);
   const pausaPorPresionRef = useRef(false);
   const punteroInicioRef = useRef<{ x: number; y: number; tiempo: number } | null>(null);
@@ -42,14 +46,14 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   const finalizarEscena = useCallback(
     (siguienteIndice: number) => {
       transcurridoRef.current = 0;
-      setFraccionEscena(0);
+      progresoEscenaMV.set(0);
       if (siguienteIndice >= ESCENAS_CINE.length) {
         setEstado("finalizado");
         return;
       }
       setIndiceEscena(siguienteIndice);
     },
-    [],
+    [progresoEscenaMV],
   );
 
   const avanzarEscena = useCallback(() => {
@@ -70,7 +74,17 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
       if (ultimoFrame !== null) transcurridoRef.current += ahora - ultimoFrame;
       ultimoFrame = ahora;
       const fraccion = Math.min(1, transcurridoRef.current / escena.duracionMs);
-      setFraccionEscena(fraccion);
+      progresoEscenaMV.set(fraccion);
+      if (escena.tipo === "interludio") {
+        const siguienteIndicePalabra = Math.min(
+          escena.palabras.length - 1,
+          Math.floor(fraccion * escena.palabras.length),
+        );
+        if (siguienteIndicePalabra !== ultimoIndiceRef.current) {
+          ultimoIndiceRef.current = siguienteIndicePalabra;
+          setPalabraInterludio(siguienteIndicePalabra);
+        }
+      }
 
       if (fraccion >= 1) {
         avanzarEscena();
@@ -83,7 +97,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     return () => {
       if (frameId !== null) cancelAnimationFrame(frameId);
     };
-  }, [avanzarEscena, estado, escena, pausado]);
+  }, [avanzarEscena, estado, escena, pausado, progresoEscenaMV]);
 
   useEffect(() => () => {
     if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
@@ -98,7 +112,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     });
     transcurridoRef.current = 0;
     setIndiceEscena(0);
-    setFraccionEscena(0);
+    progresoEscenaMV.set(0);
     setPausado(false);
     setEstado("reproduciendo");
   };
@@ -106,7 +120,7 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
   const reiniciarProyeccion = () => {
     transcurridoRef.current = 0;
     setIndiceEscena(0);
-    setFraccionEscena(0);
+    progresoEscenaMV.set(0);
     setPausado(false);
     setEstado("reproduciendo");
     if (!audio.reproduciendo) {
@@ -173,13 +187,6 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
     }
     punteroInicioRef.current = null;
   };
-
-  const palabraInterludio = escena.tipo === "interludio"
-    ? Math.min(
-        escena.palabras.length - 1,
-        Math.floor(fraccionEscena * escena.palabras.length),
-      )
-    : 0;
 
   const tieneFondo = escena.tipo === "apertura" ||
     escena.tipo === "verso" ||
@@ -261,10 +268,9 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 <span key={indice} className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/20">
                   <motion.span
                     className="block h-full origin-left bg-[#F5F2FF]"
-                    animate={{
-                      scaleX: indice < indiceEscena ? 1 : indice === indiceEscena ? fraccionEscena : 0,
+                    style={{
+                      scaleX: indice < indiceEscena ? 1 : indice === indiceEscena ? progresoEscenaMV : 0,
                     }}
-                    transition={{ duration: 0.08, ease: "linear" }}
                   />
                 </span>
               ))}
@@ -272,21 +278,27 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
 
             <div className="surface-glass absolute right-3 z-50 flex items-center rounded-full p-1"
               style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}>
-              <button type="button" aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
+              <motion.button type="button" aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
                 className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                 onClick={audio.alternarSilencio}>
                 {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
-              </button>
-              <button type="button" aria-label={pausado ? "Reanudar" : "Pausar"}
+              </motion.button>
+              <motion.button type="button" aria-label={pausado ? "Reanudar" : "Pausar"}
                 className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                 onClick={alternarPausa}>
                 {pausado ? <Play size={19} /> : <Pause size={19} />}
-              </button>
-              <button type="button" aria-label="Avanzar escena"
+              </motion.button>
+              <motion.button type="button" aria-label="Avanzar escena"
                 className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] touch-manipulation"
+                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                 onClick={avanzarEscena}>
                 <ChevronRight size={20} />
-              </button>
+              </motion.button>
             </div>
 
             {tieneFondo && (
@@ -304,88 +316,192 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               </>
             )}
 
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={escena.id}
-                className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7, ease: "easeInOut" }}
-              >
-                {escena.tipo === "apertura" && (
-                  <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
-                    {escena.etiqueta && (
-                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
-                    )}
-                    <h2 className="fuente-serif mt-5 text-4xl font-semibold">{escena.lineaPrincipal}</h2>
-                    <p className="mt-5 max-w-sm text-base leading-relaxed text-[#DDD6FE]">{escena.lineaSecundaria}</p>
-                  </section>
-                )}
-                {escena.tipo === "verso" && (
-                  <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
-                    {escena.etiqueta && <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>}
-                    <p className="fuente-serif mt-5 text-2xl leading-relaxed text-[#F5F2FF]">{escena.texto}</p>
-                    {escena.fraseDestacada && (
-                      <p className="mt-6 text-lg text-[#DDD6FE]">
-                        {escena.fraseDestacada}
-                      </p>
-                    )}
-                  </section>
-                )}
-                {escena.tipo === "retrato" && (
-                  <EscenaRetratoCine
-                    foto={FOTOS_MARY[escena.fotoIndex]!}
-                    kenBurns={escena.kenBurns}
-                    duracionMs={escena.duracionMs}
-                    pausado={pausado}
-                    nivelAnimacion={nivelAnimacion}
-                  />
-                )}
-                {escena.tipo === "interludio" && (
-                  <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
-                    {escena.etiqueta && (
-                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.etiqueta}</p>
-                    )}
-                    <AnimatePresence mode="wait">
-                      <motion.p key={escena.palabras[palabraInterludio]}
-                        className="fuente-serif mt-8 text-4xl font-semibold text-[#FDE68A]"
-                        initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.5 }}>
-                        {escena.palabras[palabraInterludio]}
-                      </motion.p>
-                    </AnimatePresence>
-                  </section>
-                )}
-                {escena.tipo === "deseo" && (
-                  <VelasEfimeras
-                    etiqueta={escena.etiqueta}
-                    titulo={escena.titulo}
-                    instruccion={escena.instruccion}
-                    celebracion={escena.celebracion}
-                    silenciado={audio.silenciado}
-                    nivelAnimacion={nivelAnimacion}
-                    fotoFondoIndex={escena.fotoFondoIndex}
-                    onCompletado={avanzarEscena}
-                  />
-                )}
-                {escena.tipo === "cierre" && (
-                  <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
-                    {escena.titulo && (
-                      <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">{escena.titulo}</p>
-                    )}
-                    <h2 className="fuente-serif mt-5 text-4xl font-semibold">
-                      {nivelAnimacion === "high" ? (
-                        <SparklesText><AuroraText>¡Feliz cumpleaños, Mary!</AuroraText></SparklesText>
-                      ) : (
-                        <AuroraText>¡Feliz cumpleaños, Mary!</AuroraText>
+            <motion.div
+              className="absolute inset-0"
+              animate={{ scale: pausado && nivelAnimacion !== "none" && !reduceMotion ? 0.985 : 1 }}
+              transition={{ type: "spring", visualDuration: 0.28, bounce: 0.14 }}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={escena.id}
+                  className="absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{
+                    duration: nivelAnimacion === "high" && !reduceMotion ? 0.7 : 0.2,
+                    ease: "easeInOut",
+                  }}
+                >
+                  {escena.tipo === "apertura" && (
+                    <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
+                      {escena.etiqueta && (
+                        <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                          {escena.etiqueta}
+                        </p>
                       )}
-                    </h2>
-                    <p className="mt-5 text-base leading-relaxed text-[#DDD6FE]">{escena.mensaje}</p>
-                    <p className="fuente-manuscrita mt-7 text-3xl text-[#FDE68A]">{escena.firma}</p>
-                  </section>
-                )}
-              </motion.div>
+                      <TextoCinetico
+                        as="h2"
+                        className="fuente-serif mt-5 text-4xl font-semibold"
+                        texto={escena.lineaPrincipal}
+                        nivelAnimacion={nivelAnimacion}
+                        delay={0.08}
+                      />
+                      <TextoCinetico
+                        as="p"
+                        className="mt-5 max-w-sm text-base leading-relaxed text-[#DDD6FE]"
+                        texto={escena.lineaSecundaria}
+                        nivelAnimacion={nivelAnimacion}
+                        delay={0.18}
+                      />
+                    </section>
+                  )}
+                  {escena.tipo === "verso" && (
+                    <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
+                      {escena.etiqueta && (
+                        <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                          {escena.etiqueta}
+                        </p>
+                      )}
+                      <TextoCinetico
+                        as="p"
+                        className="fuente-serif mt-5 text-2xl leading-relaxed text-[#F5F2FF]"
+                        texto={escena.texto}
+                        nivelAnimacion={nivelAnimacion}
+                        delay={0.08}
+                      />
+                      {escena.fraseDestacada && (
+                        <TextoCinetico
+                          as="p"
+                          className="mt-6 text-lg text-[#DDD6FE]"
+                          texto={escena.fraseDestacada}
+                          nivelAnimacion={nivelAnimacion}
+                          delay={0.2}
+                        />
+                      )}
+                    </section>
+                  )}
+                  {escena.tipo === "retrato" && (
+                    <EscenaRetratoCine
+                      foto={FOTOS_MARY[escena.fotoIndex]!}
+                      kenBurns={escena.kenBurns}
+                      duracionMs={escena.duracionMs}
+                      pausado={pausado}
+                      nivelAnimacion={nivelAnimacion}
+                    />
+                  )}
+                  {escena.tipo === "interludio" && (
+                    <section className="relative z-10 mx-auto flex flex-col items-center px-6 text-center">
+                      {escena.etiqueta && (
+                        <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                          {escena.etiqueta}
+                        </p>
+                      )}
+                      <AnimatePresence mode="wait">
+                        <motion.p
+                          key={escena.palabras[palabraInterludio]}
+                          className="fuente-serif mt-8 text-4xl font-semibold text-[#FDE68A]"
+                          initial={{
+                            opacity: 0,
+                            y: nivelAnimacion === "high" && !reduceMotion ? 12 : 0,
+                          }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{
+                            opacity: 0,
+                            y: nivelAnimacion === "high" && !reduceMotion ? -8 : 0,
+                          }}
+                          transition={{
+                            duration:
+                              nivelAnimacion === "high" && !reduceMotion
+                                ? 0.5
+                                : nivelAnimacion === "low" && !reduceMotion
+                                  ? 0.25
+                                  : 0,
+                          }}
+                        >
+                          {escena.palabras[palabraInterludio]}
+                        </motion.p>
+                      </AnimatePresence>
+                    </section>
+                  )}
+                  {escena.tipo === "deseo" && (
+                    <VelasEfimeras
+                      etiqueta={escena.etiqueta}
+                      titulo={escena.titulo}
+                      instruccion={escena.instruccion}
+                      celebracion={escena.celebracion}
+                      silenciado={audio.silenciado}
+                      nivelAnimacion={nivelAnimacion}
+                      fotoFondoIndex={escena.fotoFondoIndex}
+                      onCompletado={avanzarEscena}
+                    />
+                  )}
+                  {escena.tipo === "cierre" && (
+                    <section className="relative z-10 mx-auto max-w-sm px-7 text-center">
+                      {escena.titulo && (
+                        <p className="text-xs font-semibold tracking-[0.2em] text-[#C4B5FD] uppercase">
+                          {escena.titulo}
+                        </p>
+                      )}
+                      <h2 className="fuente-serif mt-5 text-4xl font-semibold">
+                        {nivelAnimacion === "high" ? (
+                          <SparklesText>
+                            <AuroraText>
+                              <TextoCinetico
+                                as="span"
+                                texto="¡Feliz cumpleaños, Mary!"
+                                nivelAnimacion={nivelAnimacion}
+                              />
+                            </AuroraText>
+                          </SparklesText>
+                        ) : (
+                          <AuroraText>
+                            <TextoCinetico
+                              as="span"
+                              texto="¡Feliz cumpleaños, Mary!"
+                              nivelAnimacion={nivelAnimacion}
+                            />
+                          </AuroraText>
+                        )}
+                      </h2>
+                      <TextoCinetico
+                        as="p"
+                        className="mt-5 text-base leading-relaxed text-[#DDD6FE]"
+                        texto={escena.mensaje}
+                        nivelAnimacion={nivelAnimacion}
+                        delay={0.16}
+                      />
+                      <p className="fuente-manuscrita mt-7 text-3xl text-[#FDE68A]">
+                        {escena.firma}
+                      </p>
+                    </section>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+
+            <AnimatePresence>
+              {pausado && (
+                <motion.span
+                  role="status"
+                  className="absolute left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#080611]/90 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#DDD6FE] uppercase shadow-lg"
+                  style={{ top: "calc(env(safe-area-inset-top) + 2.25rem)" }}
+                  initial={
+                    nivelAnimacion === "none" || reduceMotion
+                      ? false
+                      : { opacity: 0, y: -4 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={
+                    nivelAnimacion === "none" || reduceMotion
+                      ? { duration: 0 }
+                      : { type: "spring", visualDuration: 0.22, bounce: 0.12 }
+                  }
+                >
+                  Pausado
+                </motion.span>
+              )}
             </AnimatePresence>
 
             {audio.errorAudio && (
@@ -415,22 +531,26 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
                 className="surface-glass absolute right-4 z-40 flex items-center gap-1 rounded-full p-1"
                 style={{ top: "calc(env(safe-area-inset-top) + 1rem)" }}
               >
-                <button
+                <motion.button
                   type="button"
                   aria-label={audio.silenciado ? "Activar audio" : "Silenciar audio"}
                   className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                  whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                  transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                   onClick={audio.alternarSilencio}
                 >
                   {audio.silenciado ? <VolumeX size={19} /> : <Volume2 size={19} />}
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
                   aria-label={audio.pausado ? "Reanudar audio" : "Pausar audio"}
                   className="flex size-11 items-center justify-center rounded-full text-[#F5F2FF] transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A78BFA] touch-manipulation"
+                  whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                  transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                   onClick={audio.alternarPausa}
                 >
                   {audio.pausado ? <Play size={19} /> : <Pause size={19} />}
-                </button>
+                </motion.button>
               </div>
             )}
             <div className="relative z-10">
@@ -440,11 +560,13 @@ export function ExperienciaEfimera({ nivelAnimacion }: ExperienciaEfimeraProps) 
               <h2 className="fuente-serif mt-7 text-3xl font-semibold text-[#F5F2FF]">
                 ¡Feliz cumpleaños, Mary!
               </h2>
-              <button type="button"
+              <motion.button type="button"
                 className="surface-glass mt-9 min-h-12 rounded-full px-5 py-2.5 text-sm text-[#DDD6FE] touch-manipulation"
+                whileTap={nivelAnimacion !== "none" && !reduceMotion ? { scale: 0.92 } : undefined}
+                transition={{ type: "spring", visualDuration: 0.2, bounce: 0.16 }}
                 onClick={reiniciarProyeccion}>
                 Ver de nuevo
-              </button>
+              </motion.button>
             </div>
             {audio.reproduciendo && !audio.pausado && (
               <p
